@@ -1,0 +1,2559 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LA ESQUINA FIDELIDAD · Peluquería La Esquina</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Cinzel', 'serif'],
+          },
+          colors: {
+            barber: {
+              dark: '#0f172a',
+              card: '#1e293b',
+              gold: '#f59e0b',
+              goldDark: '#d97706',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- QRCode.js & HTML5-QRCode & Canvas Confetti -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .gold-gradient {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 50%, #b45309 100%);
+    }
+
+    .gold-text-gradient {
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #d97706 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .barber-stripe {
+      background: repeating-linear-gradient(
+        -45deg,
+        #dc2626,
+        #dc2626 8px,
+        #ffffff 8px,
+        #ffffff 16px,
+        #2563eb 16px,
+        #2563eb 24px,
+        #ffffff 24px,
+        #ffffff 32px
+      );
+    }
+
+    .stamp-pop {
+      animation: stampPop 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    @keyframes stampPop {
+      0% { transform: scale(0.4) rotate(-15deg); opacity: 0; }
+      70% { transform: scale(1.12) rotate(4deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    .radar-pulse {
+      animation: radarPulse 2s infinite;
+    }
+
+    @keyframes radarPulse {
+      0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.6); }
+      70% { box-shadow: 0 0 0 14px rgba(245, 158, 11, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col selection:bg-amber-500 selection:text-slate-950">
+
+  <!-- Franja superior decorativa Barbería -->
+  <div class="h-1.5 w-full barber-stripe"></div>
+
+  <!-- Banner de Notificación Toast Flotante -->
+  <div id="toastContainer" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Banner de Alerta GeoFire Proximidad -->
+  <div id="geoFireBanner" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-50 w-[94%] max-w-lg bg-gradient-to-r from-amber-600 via-amber-500 to-yellow-500 text-slate-950 p-4 rounded-2xl shadow-2xl border-2 border-white/40 transition-all">
+    <div class="flex items-start gap-3">
+      <div class="w-10 h-10 rounded-xl bg-slate-950 text-amber-400 flex items-center justify-center shrink-0 text-lg animate-bounce">
+        <i class="fa-solid fa-location-dot"></i>
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider bg-slate-950/15 px-2 py-0.5 rounded-full">GeoFire Radar Activo</span>
+          <button onclick="closeGeoBanner()" class="text-slate-950/70 hover:text-slate-950 p-1">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <p id="geoFireBannerText" class="text-sm font-bold mt-1 leading-snug">
+          ¡Alerta GeoFire! Estás cerca de Peluquería La Esquina (Torre-Pacheco, Murcia).
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== HEADER PRINCIPAL ==================== -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/85 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800">
+    <div dir="ltr" class="max-w-5xl w-full mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <!-- Logo y Marca (5 toques en 2.5s desbloquean Admin) -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div id="headerLogoWrapper" onclick="handleLogoSecretTap()" role="button" tabindex="0" aria-label="Logo Peluquería"
+          class="w-11 h-11 rounded-2xl gold-gradient p-0.5 shadow-lg shrink-0 flex items-center justify-center overflow-hidden cursor-pointer select-none active:scale-95 transition">
+          <img id="headerLogoImg" src="" alt="Logo Peluquería" class="hidden w-full h-full object-cover rounded-[14px]" />
+          <div id="headerLogoDefault" class="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center text-amber-400">
+            <i class="fa-solid fa-scissors text-lg"></i>
+          </div>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="text-[10px] font-extrabold tracking-widest uppercase px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+              LA ESQUINA FIDELIDAD
+            </span>
+          </div>
+          <h1 id="headerBusinessName" class="font-display font-bold text-base sm:text-lg truncate text-slate-900 dark:text-white mt-0.5">
+            Peluquería La Esquina
+          </h1>
+        </div>
+      </div>
+
+      <!-- Controles Derecha -->
+      <div class="flex items-center gap-2 shrink-0 ml-auto">
+        <!-- Selector Idioma -->
+        <div id="langControlWrapper" class="relative">
+          <select id="languageSelect" onchange="changeLanguage(this.value)" aria-label="Idioma"
+            class="appearance-none bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-bold rounded-xl pl-3 pr-7 py-2.5 text-slate-800 dark:text-slate-200 cursor-pointer focus:outline-none focus:border-amber-500">
+            <option value="es">🇪🇸 ES</option>
+            <option value="fr">🇫🇷 FR</option>
+            <option value="ar">🇲🇦 AR</option>
+          </select>
+          <i class="fa-solid fa-globe text-[10px] text-amber-500 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+        </div>
+
+        <!-- Botón Dark Mode -->
+        <button id="darkModeBtn" onclick="toggleDarkMode()" title="Cambiar tema"
+          class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 flex items-center justify-center text-slate-700 dark:text-amber-400 hover:border-amber-500 transition">
+          <i id="darkModeIcon" class="fa-solid fa-sun"></i>
+        </button>
+
+        <!-- Botón Admin (visible cuando ya iniciaste sesión como Admin) -->
+        <button id="adminAccessBtn" onclick="handleAdminHeaderClick()"
+          class="hidden px-3 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-amber-600 dark:hover:bg-amber-600 text-white text-xs font-semibold border border-slate-700 flex items-center gap-1.5 transition shadow-sm">
+          <i id="adminBtnIcon" class="fa-solid fa-eye text-amber-400"></i>
+          <span id="adminBtnLabel" class="hidden sm:inline">Ver Tarjeta Cliente</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+
+    <!-- ==================== VISTA 1: EXPERIENCIA CLIENTE ==================== -->
+    <section id="clientView" class="space-y-6">
+
+      <!-- PANTALLA DE ACCESO / REGISTRO LIBRE DEL CLIENTE -->
+      <div id="clientOnboardingCard" class="hidden max-w-md mx-auto bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-200 dark:border-slate-800 relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-32 h-32 bg-amber-500/10 rounded-full blur-2xl -mr-10 -mt-10"></div>
+
+        <div class="text-center mb-6">
+          <div class="w-16 h-16 mx-auto rounded-2xl gold-gradient flex items-center justify-center text-slate-950 text-2xl shadow-lg mb-3">
+            <i class="fa-solid fa-crown"></i>
+          </div>
+          <h2 class="font-display text-2xl font-bold text-slate-900 dark:text-white" data-i18n="welcomeTitle">
+            Acceso Tarjeta VIP
+          </h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1" data-i18n="welcomeSubtitle">
+            Entra con tu nombre y número de WhatsApp para ver tus tarjetas, recuperar tus sellos o crear una cuenta nueva.
+          </p>
+        </div>
+
+        <form id="onboardingForm" onsubmit="registerClient(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5" data-i18n="fullNameLabel">
+              Nombre completo
+            </label>
+            <div class="relative">
+              <i class="fa-solid fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+              <input type="text" id="regName" required placeholder="Ej: Carlos Martínez"
+                class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:border-amber-500" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5" data-i18n="whatsappLabel">
+              Número de WhatsApp
+            </label>
+            <div class="flex gap-2">
+              <select id="regPrefix" class="w-28 px-2.5 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:border-amber-500">
+                <option value="+34">🇪🇸 +34</option>
+                <option value="+212">🇲🇦 +212</option>
+                <option value="+33">🇫🇷 +33</option>
+                <option value="+44">🇬🇧 +44</option>
+                <option value="+1">🇺🇸 +1</option>
+              </select>
+              <div class="relative flex-1">
+                <i class="fa-brands fa-whatsapp absolute left-3.5 top-1/2 -translate-y-1/2 text-emerald-500 text-base"></i>
+                <input type="tel" id="regPhone" required placeholder="600 123 456"
+                  class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:border-amber-500" />
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1.5">
+              <i class="fa-solid fa-rotate text-amber-500 mr-1"></i>
+              Si ya tienes cuenta con este número, tus puntos se cargarán automáticamente.
+            </p>
+          </div>
+
+          <button type="submit"
+            class="w-full py-3.5 rounded-xl gold-gradient text-slate-950 font-extrabold text-sm uppercase tracking-wider shadow-lg hover:brightness-110 transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-right-to-bracket"></i>
+            <span data-i18n="activateCardBtn">Entrar / Activar Mi Tarjeta VIP</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- DASHBOARD DEL CLIENTE REGISTRADO -->
+      <div id="clientDashboardContent" class="hidden space-y-6">
+
+        <!-- Saludo, Perfil Rápido del Cliente y Botón Cerrar Sesión Libre -->
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-500 font-display font-bold text-xl shrink-0">
+              <span id="clientAvatarInitial">C</span>
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="vipMember">Socio VIP · Registro Verificado</p>
+                <span id="clientLoyalVipBadge" class="hidden px-2.5 py-0.5 rounded-full gold-gradient text-slate-950 text-[10px] font-extrabold uppercase tracking-wider shadow">
+                  👑 Sello Cliente Fiel · Dto. VIP en Todas las Ofertas
+                </span>
+              </div>
+              <h2 id="clientDisplayName" class="text-lg font-bold text-slate-900 dark:text-white leading-tight">Cliente</h2>
+              <div class="flex flex-wrap items-center gap-3 mt-0.5">
+                <p id="clientDisplayPhone" class="text-xs font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                  <i class="fa-brands fa-whatsapp"></i> <span>+34 000 000 000</span>
+                </p>
+                <span id="clientCompletedSummary" class="text-[11px] font-bold text-amber-500">
+                  <i class="fa-solid fa-medal mr-1"></i>0 tarjetas completadas
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Botón Escanear QR -->
+            <button onclick="openClientScannerModal()"
+              class="flex-1 sm:flex-initial py-3 px-4 rounded-2xl gold-gradient text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg hover:brightness-110 transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-qrcode text-base"></i>
+              <span data-i18n="scanQrBtn">Escanear QR / Sumar Punto</span>
+            </button>
+
+            <!-- Botón Cerrar Sesión / Cambiar Cuenta Libremente -->
+            <button onclick="logoutClientSession()" title="Salir o cambiar de cuenta"
+              class="py-3 px-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-500/15 text-slate-600 dark:text-slate-300 hover:text-rose-500 border border-slate-200 dark:border-slate-700 font-bold text-xs transition flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-right-from-bracket"></i>
+              <span data-i18n="clientLogoutBtn">Salir</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- SELECTOR DE TARJETAS / CATEGORÍAS DE FIDELIDAD -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400" data-i18n="yourCards">
+              Tus Tarjetas de Fidelidad (Elige dónde sumar)
+            </span>
+            <span id="activeCategoryBadge" class="text-xs font-semibold text-amber-500">Corte y Barba</span>
+          </div>
+          <div id="categoryTabsContainer" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
+            <!-- Pestañas dinámicas generadas por JS -->
+          </div>
+        </div>
+
+        <!-- TARJETA VIP PRINCIPAL DE SELLOS -->
+        <div class="relative rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 text-white shadow-2xl border border-amber-500/30 overflow-hidden">
+          <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-amber-500/10 blur-2xl pointer-events-none"></div>
+          <div class="absolute -left-12 -bottom-12 w-48 h-48 rounded-full bg-amber-500/10 blur-2xl pointer-events-none"></div>
+
+          <!-- Cabecera Tarjeta -->
+          <div class="flex flex-wrap items-start justify-between gap-4 relative z-10">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-md gold-gradient text-slate-950 text-[10px] font-extrabold uppercase tracking-widest">
+                  VIP CARD
+                </span>
+                <span id="cardCategoryTitle" class="text-xs font-semibold text-amber-400">Corte y Barba</span>
+              </div>
+              <h3 id="cardBusinessTitle" class="font-display text-2xl sm:text-3xl font-bold mt-1.5 tracking-wide">
+                Peluquería La Esquina
+              </h3>
+              <p id="cardRewardDescription" class="text-xs sm:text-sm text-slate-300 mt-1 max-w-md">
+                La 10ª visita GRATIS (corte de pelo, barba, degradado, afeitado y más)
+              </p>
+            </div>
+
+            <div class="text-right bg-slate-950/60 border border-amber-500/30 px-4 py-2.5 rounded-2xl">
+              <span class="block text-[10px] uppercase tracking-wider text-slate-400">Progreso</span>
+              <span id="pointsCounterText" class="font-display text-2xl font-extrabold text-amber-400">0/9</span>
+            </div>
+          </div>
+
+          <!-- Cuadrícula Visual de Sellos (9 + 10ª Regalo) -->
+          <div class="mt-6">
+            <div id="stampsGrid" class="grid grid-cols-5 gap-2.5 sm:gap-4">
+              <!-- Sellos generados por JS -->
+            </div>
+          </div>
+
+          <!-- Barra de Progreso y Botón de Canje si llegó a la meta -->
+          <div class="mt-6 pt-5 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex-1">
+              <div class="flex justify-between text-xs mb-1.5">
+                <span id="progressHelperText" class="text-slate-300 font-medium">¡Sigue sumando visitas para tu regalo!</span>
+                <span id="progressPercentText" class="text-amber-400 font-bold">0%</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-white/10">
+                <div id="progressBarFill" class="h-full gold-gradient transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <button id="claimRewardDirectBtn" onclick="openRewardCelebrationModal()"
+              class="hidden px-5 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm uppercase tracking-wider shadow-lg animate-bounce flex items-center justify-center gap-2">
+              <i class="fa-solid fa-gift"></i>
+              <span>¡Reclamar Mi Regalo!</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- TARJETA GOOGLE WALLET & RADAR GEOFIRE (Grid 2 columnas en desktop) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+          <!-- BLOQUE GOOGLE WALLET -->
+          <div id="googleWalletSection" class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-lg flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-500 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-wallet"></i>
+                  </div>
+                  <div>
+                    <h4 class="font-bold text-sm sm:text-base text-slate-900 dark:text-white">Google Wallet Pass</h4>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Issuer ID: <span id="displayWalletIssuerId" class="font-mono font-semibold text-amber-500">3388000000023259851</span></p>
+                  </div>
+                </div>
+                <span id="walletStatusBadge" class="text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                  Listo para activar
+                </span>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Guarda tu tarjeta de fidelidad en tu teléfono Android / Google Wallet con tu código QR personal y actualizaciones instantáneas.
+              </p>
+            </div>
+
+            <!-- Botón Oficial Estilizado Google Wallet -->
+            <button onclick="openGoogleWalletModal()"
+              class="w-full py-3.5 px-5 rounded-full bg-slate-950 hover:bg-slate-900 text-white border border-slate-700 shadow-md flex items-center justify-center gap-3 transition group">
+              <svg class="w-6 h-6 shrink-0" viewBox="0 0 48 48">
+                <path fill="#4285F4" d="M40 16H8c-2.2 0-4 1.8-4 4v16c0 2.2 1.8 4 4 4h32c2.2 0 4-1.8 4-4V20c0-2.2-1.8-4-4-4z"/>
+                <path fill="#34A853" d="M40 12H8c-2.2 0-4 1.8-4 4v4h40v-4c0-2.2-1.8-4-4-4z"/>
+                <path fill="#FBBC05" d="M40 8H8c-2.2 0-4 1.8-4 4v4h40v-4c0-2.2-1.8-4-4-4z"/>
+                <path fill="#EA4335" d="M36 26h8v8h-8c-2.2 0-4-1.8-4-4s1.8-4 4-4z"/>
+              </svg>
+              <span class="font-semibold text-sm tracking-wide">Añadir a Google Wallet</span>
+            </button>
+          </div>
+
+          <!-- BLOQUE ALERTAS DE PROXIMIDAD GEOFIRE / RADAR GPS -->
+          <div id="geoFireSection" class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-lg flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <div class="flex items-center gap-2.5">
+                  <div id="radarIconContainer" class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center text-lg shrink-0">
+                    <i class="fa-solid fa-satellite-dish"></i>
+                  </div>
+                  <div>
+                    <h4 class="font-bold text-sm sm:text-base text-slate-900 dark:text-white">Alertas de Proximidad (GeoFire)</h4>
+                    <p id="gpsDistanceStatus" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                      Radar en espera · Radio 200m
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed bg-slate-50 dark:bg-slate-800/70 p-3 rounded-xl border border-slate-200 dark:border-slate-700/70">
+                <i class="fa-solid fa-location-dot text-amber-500 mr-1"></i>
+                <strong>Peluquería La Esquina</strong> · C. Víctor Pérez, 2B, 30700 Torre-Pacheco, Murcia <span class="font-mono text-[11px] text-slate-400">(37.7986, -1.1307)</span>
+              </p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <button id="btnActivateRadar" onclick="toggleGeoRadar()"
+                class="py-3 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-location-crosshairs"></i>
+                <span id="btnRadarLabel">Activar Radar GPS</span>
+              </button>
+              <button onclick="simulateProximityAlert()"
+                class="py-3 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs border border-slate-300 dark:border-slate-700 transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-bell text-amber-500"></i>
+                <span>Simular Cerca</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VISTA 2: PANEL DE CONTROL ADMIN (DASHBOARD) ==================== -->
+    <section id="adminDashboardView" class="hidden space-y-6">
+
+      <!-- Cabecera del Panel Admin -->
+      <div class="bg-slate-900 text-white rounded-3xl p-5 sm:p-6 border border-amber-500/40 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider">
+              MODO ADMINISTRADOR
+            </span>
+            <span id="dbSyncIndicator" class="text-xs text-emerald-400 flex items-center gap-1">
+              <i class="fa-solid fa-cloud-check"></i> Sincronizado en la nube
+            </span>
+          </div>
+          <h2 class="font-display text-xl sm:text-2xl font-bold mt-1">Panel de Control · Peluquería La Esquina</h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button onclick="saveAdminConfig()"
+            class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs uppercase tracking-wider shadow-lg transition flex items-center gap-1.5">
+            <i class="fa-solid fa-floppy-disk"></i>
+            <span>Guardar Configuración</span>
+          </button>
+          <button onclick="logoutAdmin()"
+            class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs uppercase tracking-wider shadow transition flex items-center gap-1.5">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Cerrar Sesión</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- GRID PRINCIPAL DEL DASHBOARD -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- 1. PERSONALIZACIÓN VISUAL E INTERRUPTORES DE INTERFAZ -->
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-lg space-y-5">
+          <div class="flex items-center gap-2.5 border-b border-slate-200 dark:border-slate-800 pb-3">
+            <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center">
+              <i class="fa-solid fa-palette"></i>
+            </div>
+            <h3 class="font-bold text-base">1. Logo y Controles Visuales</h3>
+          </div>
+
+          <!-- Gestión del Logo -->
+          <div class="space-y-3">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Logo del Salón (Subir imagen o pegar URL)
+            </label>
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 flex items-center justify-center overflow-hidden shrink-0">
+                <img id="adminLogoPreview" src="" alt="Preview" class="hidden w-full h-full object-cover" />
+                <i id="adminLogoPlaceholder" class="fa-solid fa-scissors text-2xl text-amber-500"></i>
+              </div>
+              <div class="flex-1 space-y-2">
+                <div class="flex flex-wrap gap-2">
+                  <label class="cursor-pointer px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition inline-flex items-center gap-1.5">
+                    <i class="fa-solid fa-upload"></i>
+                    <span>Subir Logo</span>
+                    <input type="file" accept="image/*" onchange="handleLogoFileUpload(event)" class="hidden" />
+                  </label>
+                  <button type="button" onclick="removeBusinessLogo()"
+                    class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-500 font-bold text-xs border border-rose-500/30 transition inline-flex items-center gap-1.5">
+                    <i class="fa-solid fa-trash"></i>
+                    <span>Eliminar Logo</span>
+                  </button>
+                </div>
+                <input type="url" id="cfgLogoUrl" oninput="previewLogoFromUrl(this.value)" placeholder="O pega enlace URL del logo (https://...)"
+                  class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs focus:outline-none focus:border-amber-500" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Interruptores Mostrar / Ocultar -->
+          <div class="space-y-3 pt-2">
+            <label class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 cursor-pointer">
+              <span class="text-sm font-semibold flex items-center gap-2">
+                <i class="fa-solid fa-globe text-amber-500 w-5"></i> Mostrar Icono de Idiomas (ES/FR/AR)
+              </span>
+              <input type="checkbox" id="cfgShowLang" checked class="w-5 h-5 accent-amber-500 rounded cursor-pointer" />
+            </label>
+
+            <label class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 cursor-pointer">
+              <span class="text-sm font-semibold flex items-center gap-2">
+                <i class="fa-solid fa-moon text-amber-500 w-5"></i> Mostrar Botón Dark Mode
+              </span>
+              <input type="checkbox" id="cfgShowDarkMode" checked class="w-5 h-5 accent-amber-500 rounded cursor-pointer" />
+            </label>
+
+            <label class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 cursor-pointer">
+              <span class="text-sm font-semibold flex items-center gap-2">
+                <i class="fa-solid fa-wallet text-blue-500 w-5"></i> Mostrar botón Google Wallet
+              </span>
+              <input type="checkbox" id="cfgShowWallet" checked class="w-5 h-5 accent-amber-500 rounded cursor-pointer" />
+            </label>
+
+            <label class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 cursor-pointer">
+              <span class="text-sm font-semibold flex items-center gap-2">
+                <i class="fa-solid fa-satellite-dish text-emerald-500 w-5"></i> Activar GeoFire / Radar GPS
+              </span>
+              <input type="checkbox" id="cfgShowGeoFire" checked class="w-5 h-5 accent-amber-500 rounded cursor-pointer" />
+            </label>
+          </div>
+        </div>
+
+        <!-- 2. CONFIGURACIÓN GENERAL DEL NEGOCIO Y REGLAS -->
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-lg space-y-4">
+          <div class="flex items-center gap-2.5 border-b border-slate-200 dark:border-slate-800 pb-3">
+            <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center">
+              <i class="fa-solid fa-sliders"></i>
+            </div>
+            <h3 class="font-bold text-base">2. Configuración General y Recompensas</h3>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">Nombre del negocio</label>
+              <input type="text" id="cfgBusinessName" value="Peluquería La Esquina"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:border-amber-500" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">Google Wallet Issuer ID</label>
+              <input type="text" id="cfgWalletIssuerId" value="3388000000023259851"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-mono focus:outline-none focus:border-amber-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">Visitas / puntos meta (ej: 9)</label>
+              <input type="number" id="cfgTargetPoints" min="1" max="30" value="9"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-bold focus:outline-none focus:border-amber-500" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">Preset rápido de tarjeta (sincronizado)</label>
+              <select id="cfgCardPreset" onchange="applyCardPreset(this.value)"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:border-amber-500">
+                <!-- Se sincroniza automáticamente con todas las tarjetas/categorías creadas -->
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">Descripción / Recompensa activa</label>
+            <textarea id="cfgRewardDesc" rows="2"
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:border-amber-500">La 10ª visita GRATIS (corte de pelo, barba, degradado, afeitado y más)</textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">Mensaje de proximidad GeoFire</label>
+            <textarea id="cfgGeoFireMsg" rows="2"
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:border-amber-500">¡Alerta GeoFire! Estás cerca de Peluquería La Esquina (Torre-Pacheco, Murcia).</textarea>
+          </div>
+
+          <button onclick="saveAdminConfig()"
+            class="w-full py-3 rounded-xl gold-gradient text-slate-950 font-extrabold text-xs uppercase tracking-wider shadow hover:brightness-110 transition">
+            Guardar Configuración
+          </button>
+        </div>
+
+        <!-- 3. GESTOR DE CATEGORÍAS Y NUEVAS TARJETAS DE FIDELIDAD -->
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-lg space-y-4">
+          <div class="flex items-center gap-2.5 border-b border-slate-200 dark:border-slate-800 pb-3">
+            <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center">
+              <i class="fa-solid fa-layer-group"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-base">3. Categorías y Nuevas Tarjetas</h3>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Al crear una tarjeta nueva, se sincroniza automáticamente con el QR del local y los selectores.</p>
+            </div>
+          </div>
+
+          <!-- Formulario Crear Nueva Categoría -->
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <input type="text" id="newCatName" placeholder="Ej: PERFUME o Corte Niño"
+                class="sm:col-span-2 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:border-amber-500" />
+              <input type="number" id="newCatTarget" value="9" min="1" max="20" placeholder="Meta (ej: 9)"
+                class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold focus:outline-none focus:border-amber-500" />
+            </div>
+            <input type="text" id="newCatReward" placeholder="Regalo al completar (Ej: El 10º producto GRATIS a elegir)"
+              class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs focus:outline-none focus:border-amber-500" />
+            <button type="button" onclick="addNewLoyaltyCategory()"
+              class="w-full py-2.5 rounded-xl bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 font-bold text-xs uppercase tracking-wider hover:opacity-90 transition flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-plus-circle"></i>
+              <span>Crear Nueva Tarjeta / Categoría</span>
+            </button>
+          </div>
+
+          <!-- Lista de Categorías Activas -->
+          <div id="adminCategoriesList" class="space-y-2 max-h-56 overflow-y-auto pr-1">
+            <!-- Dinámico -->
+          </div>
+        </div>
+
+        <!-- 4. ESCANEAR QR / NFC Y SUMAR PUNTOS (MOSTRADOR) -->
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-lg space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center">
+                <i class="fa-solid fa-qrcode"></i>
+              </div>
+              <div>
+                <h3 class="font-bold text-base">4. QR del Salón y Control de Mostrador</h3>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">Genera el QR universal del salón (sincronizado con todas las tarjetas) o para una tarjeta específica.</p>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-500 text-[10px] font-extrabold uppercase flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> QR Live
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">Tarjeta / Tipo de servicio</label>
+              <select id="adminServiceType" onchange="onAdminServiceCategoryChange()"
+                class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:border-amber-500">
+                <!-- Se llena automáticamente con todas las tarjetas/categorías -->
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">Código maestro del salón</label>
+              <input type="text" id="cfgVisitCode" value="ESQUINA-VISITA"
+                class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono font-bold uppercase focus:outline-none focus:border-amber-500" />
+            </div>
+          </div>
+
+          <!-- Selector rápido de cliente para sumar/restar visita desde mostrador -->
+          <div>
+            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">Seleccionar cliente (para suma/resta rápida en mostrador)</label>
+            <select id="adminQuickClientSelect"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:border-amber-500">
+              <option value="">-- Selecciona un cliente registrado --</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 pt-1">
+            <button type="button" onclick="adminSubtractVisitFromSelectedClient()"
+              class="py-3 px-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-500 border border-rose-500/30 font-extrabold text-xs uppercase tracking-wider transition flex items-center justify-center gap-1">
+              <i class="fa-solid fa-minus"></i>
+              <span>Restar 1</span>
+            </button>
+
+            <button type="button" onclick="adminAddVisitToSelectedClient()"
+              class="py-3 px-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs uppercase tracking-wider shadow transition flex items-center justify-center gap-1">
+              <i class="fa-solid fa-plus"></i>
+              <span>Sumar 1</span>
+            </button>
+
+            <button type="button" onclick="generateShopQrCode()"
+              class="py-3 px-2 rounded-xl gold-gradient text-slate-950 font-extrabold text-xs uppercase tracking-wider shadow hover:brightness-110 transition flex items-center justify-center gap-1">
+              <i class="fa-solid fa-qrcode"></i>
+              <span>Generar QR</span>
+            </button>
+          </div>
+
+          <!-- Modo de QR: Universal para todas las tarjetas vs Específico por tarjeta -->
+          <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs">
+            <span class="font-semibold text-slate-600 dark:text-slate-300">Modo de QR del Salón:</span>
+            <select id="qrGenerationMode" class="bg-transparent font-bold text-amber-500 focus:outline-none cursor-pointer">
+              <option value="universal">Universal (Suma en la tarjeta elegida por el cliente)</option>
+              <option value="specific">Específico (Solo para la tarjeta seleccionada arriba)</option>
+            </select>
+          </div>
+
+          <!-- Contenedor QR del Local para Imprimir -->
+          <div id="shopQrContainer" class="hidden mt-4 p-5 rounded-2xl bg-white text-slate-900 border-2 border-amber-500 flex flex-col items-center text-center shadow-inner">
+            <span id="qrPosterBadge" class="text-[10px] font-extrabold uppercase tracking-widest bg-slate-900 text-amber-400 px-3 py-1 rounded-full mb-2">
+              QR UNIVERSAL · TODAS LAS TARJETAS
+            </span>
+            <h4 id="qrPosterTitle" class="font-display font-bold text-lg text-slate-900">Peluquería La Esquina</h4>
+            <p id="qrPosterSubtitle" class="text-xs text-slate-500 mb-3">Elige tu tarjeta en el móvil y escanea este código</p>
+            <div id="qrcodeCanvas" class="p-3 bg-white rounded-xl border border-slate-200 shadow-sm"></div>
+            <p id="qrCodeValueText" class="font-mono text-xs font-bold text-slate-700 mt-2">ESQUINA-VISITA</p>
+            <div class="flex gap-2 mt-3">
+              <button type="button" onclick="downloadShopQrPng()"
+                class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition flex items-center gap-1.5">
+                <i class="fa-solid fa-download"></i> Descargar PNG
+              </button>
+              <button type="button" onclick="window.print()"
+                class="px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold hover:bg-amber-400 transition flex items-center gap-1.5">
+                <i class="fa-solid fa-print"></i> Imprimir Cartel
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 5. BASE DE DATOS DE CLIENTES Y BROADCAST MASIVO (WHATSAPP / SMS) -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-lg space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center text-lg">
+              <i class="fa-solid fa-users"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-base sm:text-lg">5. Gestión de Clientes & Broadcast Masivo</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Añade clientes, suma o resta puntos en cualquier tarjeta, o elimina clientes de la lista.</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Selector de tarjeta que se visualiza y edita en la tabla -->
+            <select id="adminTableCategoryFilter" onchange="renderAdminClientsTable()"
+              class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-bold text-amber-500 focus:outline-none">
+              <!-- Dinámico con las categorías -->
+            </select>
+
+            <span id="totalClientsBadge" class="px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-500 font-bold text-xs">
+              0 Clientes
+            </span>
+          </div>
+        </div>
+
+        <!-- Formulario Rápido para Añadir Cliente desde Admin -->
+        <form onsubmit="adminAddNewClientManually(event)" class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-center">
+          <input type="text" id="adminNewClientName" required placeholder="Nombre nuevo cliente"
+            class="px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:border-amber-500" />
+          <div class="flex gap-1.5 sm:col-span-2">
+            <select id="adminNewClientPrefix" class="w-24 px-2 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold">
+              <option value="+34">🇪🇸 +34</option>
+              <option value="+212">🇲🇦 +212</option>
+              <option value="+33">🇫🇷 +33</option>
+              <option value="+44">🇬🇧 +44</option>
+            </select>
+            <input type="tel" id="adminNewClientPhone" required placeholder="WhatsApp (ej: 600123456)"
+              class="flex-1 px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-mono focus:outline-none focus:border-amber-500" />
+          </div>
+          <button type="submit"
+            class="py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs uppercase tracking-wider shadow transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-user-plus"></i>
+            <span>Añadir Cliente</span>
+          </button>
+        </form>
+
+        <!-- Tabla de Clientes -->
+        <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-100 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 uppercase text-[11px] tracking-wider">
+                <th class="p-3.5 font-bold">Cliente</th>
+                <th class="p-3.5 font-bold">WhatsApp</th>
+                <th class="p-3.5 font-bold">Tarjeta Activa</th>
+                <th class="p-3.5 font-bold">Puntos</th>
+                <th class="p-3.5 font-bold text-right">Control (+ / - / Borrar)</th>
+              </tr>
+            </thead>
+            <tbody id="adminClientsTableBody" class="divide-y divide-slate-200 dark:divide-slate-800">
+              <!-- Dinámico -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- BROADCAST MASIVO A TODOS LOS NÚMEROS GUARDADOS -->
+        <div class="p-5 rounded-2xl bg-gradient-to-br from-emerald-950/30 via-slate-900 to-slate-900 text-white border border-emerald-500/30 space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h4 class="font-bold text-sm sm:text-base flex items-center gap-2 text-emerald-400">
+              <i class="fa-brands fa-whatsapp text-xl"></i>
+              <span>Broadcast masivo (WhatsApp / SMS) a todos los números guardados</span>
+            </h4>
+            <button type="button" onclick="copyAllPhoneNumbers()"
+              class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition flex items-center gap-1.5">
+              <i class="fa-solid fa-copy"></i> Copiar todos los números
+            </button>
+          </div>
+
+          <div>
+            <textarea id="broadcastMessageInput" rows="3"
+              placeholder="Ej: ¡Hoy 2x1 en barba o producto con 20% dto en Peluquería La Esquina!"
+              class="w-full p-3.5 rounded-xl bg-slate-950/90 border border-slate-700 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500"></textarea>
+            <p class="text-[11px] text-slate-400 mt-1">
+              <i class="fa-solid fa-link text-emerald-400 mr-1"></i>
+              El enlace directo a tu tarjeta web se añadirá automáticamente al final del mensaje.
+            </p>
+          </div>
+
+          <button type="button" onclick="prepareMassBroadcast()"
+            class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm uppercase tracking-wider shadow-lg transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-paper-plane"></i>
+            <span>Preparar Envío Masivo a Todos los Clientes</span>
+          </button>
+
+          <!-- Lista generada de envío en 1 clic -->
+          <div id="broadcastRecipientsList" class="hidden pt-3 border-t border-white/10 space-y-2 max-h-64 overflow-y-auto">
+            <!-- Dinámico -->
+          </div>
+        </div>
+
+        <!-- NOTIFICACIÓN PUSH MASIVA A GOOGLE WALLET (1 CLIC) -->
+        <div class="p-5 rounded-2xl bg-gradient-to-br from-blue-950/40 via-slate-900 to-slate-900 text-white border border-blue-500/30 space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h4 class="font-bold text-sm sm:text-base flex items-center gap-2 text-blue-400">
+              <i class="fa-solid fa-wallet text-lg"></i>
+              <span>Notificación Push Masiva en Google Wallet (Gratis · Pantalla de Bloqueo)</span>
+            </h4>
+            <span class="px-2.5 py-1 rounded-full bg-blue-500/20 text-blue-300 text-[10px] font-extrabold uppercase">
+              1 Clic · Todos los Clientes
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input type="text" id="walletPushTitleInput" value="Peluquería La Esquina · Oferta VIP"
+              placeholder="Título de la notificación"
+              class="px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 text-xs font-bold text-white focus:outline-none focus:border-blue-500" />
+            <input type="text" id="walletPushBodyInput"
+              placeholder="Ej: ¡Hoy 20% de descuento en corte y barba para clientes VIP!"
+              class="sm:col-span-2 px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-blue-500" />
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <p class="text-[11px] text-slate-400">
+              <i class="fa-solid fa-bell text-blue-400 mr-1"></i>
+              Envía un aviso directo al móvil de todos los clientes que activaron su tarjeta en Google Wallet.
+            </p>
+            <button type="button" id="btnSendWalletPush" onclick="sendGoogleWalletMassPush()"
+              class="px-5 py-3 rounded-xl bg-blue-500 hover:bg-blue-400 text-slate-950 font-extrabold text-xs uppercase tracking-wider shadow-lg transition flex items-center gap-2">
+              <i class="fa-solid fa-tower-broadcast"></i>
+              <span id="btnSendWalletPushLabel">Enviar Notificación a Todos (Google Wallet)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ==================== MODALES INTERACTIVOS ==================== -->
+
+  <!-- MODAL 1: ACCESO ADMIN (CÓDIGO PE12345@*) -->
+  <div id="adminLoginModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl gold-gradient text-slate-950 flex items-center justify-center">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-base">Acceso Panel Admin</h3>
+            <p class="text-xs text-slate-500">Introduce la clave de seguridad</p>
+          </div>
+        </div>
+        <button onclick="closeModal('adminLoginModal')" class="text-slate-400 hover:text-slate-600 p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form onsubmit="verifyAdminCode(event)" class="space-y-4">
+        <div>
+          <input type="password" id="adminSecretCodeInput" required placeholder="Código de acceso"
+            class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-center font-mono text-base tracking-widest focus:outline-none focus:border-amber-500" />
+        </div>
+        <button type="submit"
+          class="w-full py-3 rounded-xl gold-gradient text-slate-950 font-extrabold text-xs uppercase tracking-wider shadow-lg">
+          Entrar al Dashboard
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: ESCÁNER QR DEL CLIENTE / CHECK-IN VISITA -->
+  <div id="clientScannerModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-base flex items-center gap-2">
+            <i class="fa-solid fa-qrcode text-amber-500"></i>
+            <span>Sumar Visita · <span id="scannerActiveCardName" class="text-amber-500">Tarjeta</span></span>
+          </h3>
+          <p class="text-[11px] text-slate-400 mt-0.5">El punto se sumará en la tarjeta que tienes seleccionada.</p>
+        </div>
+        <button onclick="closeClientScannerModal()" class="text-slate-400 hover:text-slate-600 p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div id="qrReaderBox" class="w-full rounded-2xl overflow-hidden bg-slate-950 border border-slate-700 min-h-[220px] flex items-center justify-center relative">
+        <div id="reader" class="w-full"></div>
+      </div>
+
+      <div class="text-center text-xs text-slate-500 dark:text-slate-400">
+        Apunta al código QR del mostrador o introduce el código de visita:
+      </div>
+
+      <form onsubmit="submitManualVisitCode(event)" class="flex gap-2">
+        <input type="text" id="clientVisitCodeInput" placeholder="Ej: ESQUINA-VISITA"
+          class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono font-bold uppercase focus:outline-none focus:border-amber-500" />
+        <button type="submit"
+          class="px-4 py-2.5 rounded-xl gold-gradient text-slate-950 font-extrabold text-xs uppercase tracking-wider shadow">
+          Validar
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: CELEBRACIÓN DE PREMIO AL COMPLETAR META -->
+  <div id="rewardCelebrationModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950 text-white w-full max-w-md rounded-3xl p-7 border-2 border-amber-400 shadow-2xl text-center relative overflow-hidden">
+      <div class="w-20 h-20 mx-auto rounded-full gold-gradient text-slate-950 flex items-center justify-center text-4xl shadow-xl mb-4 animate-bounce">
+        <i class="fa-solid fa-gift"></i>
+      </div>
+
+      <span class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/40 text-xs font-extrabold uppercase tracking-widest">
+        ¡TARJETA COMPLETADA!
+      </span>
+
+      <h3 class="font-display text-2xl sm:text-3xl font-extrabold mt-3 gold-text-gradient">
+        ¡FELICIDADES, <span id="rewardWinnerName">SOCIO</span>!
+      </h3>
+
+      <p class="text-sm text-slate-300 mt-2">Has completado tus sellos y has desbloqueado tu premio exclusivo:</p>
+
+      <div class="my-5 p-4 rounded-2xl bg-amber-500/15 border border-amber-400/50">
+        <p id="rewardUnlockedText" class="font-bold text-base sm:text-lg text-amber-300">
+          La 10ª visita GRATIS (corte de pelo, barba, degradado, afeitado y más)
+        </p>
+      </div>
+
+      <div class="space-y-2.5">
+        <button onclick="sendWhatsAppRewardAndRedeem()"
+          class="w-full py-3.5 px-5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm uppercase tracking-wider shadow-lg flex items-center justify-center gap-2 transition">
+          <i class="fa-brands fa-whatsapp text-xl"></i>
+          <span>Canjear y Enviar Premio por WhatsApp</span>
+        </button>
+
+        <button onclick="closeModal('rewardCelebrationModal')"
+          class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-slate-300 transition">
+          Cerrar y guardar para mi cita
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: PASE DIGITAL GOOGLE WALLET -->
+  <div id="googleWalletModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-2xl">
+      <div class="bg-slate-950 text-white p-5 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-wallet text-blue-400 text-lg"></i>
+          <div>
+            <h4 class="font-bold text-sm">Google Wallet · Pase Digital</h4>
+            <p class="text-[10px] text-slate-400 font-mono">Issuer: <span id="modalWalletIssuer">3388000000023259851</span></p>
+          </div>
+        </div>
+        <button onclick="closeModal('googleWalletModal')" class="text-slate-400 hover:text-white p-1">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-6 bg-gradient-to-br from-amber-500 via-amber-600 to-yellow-700 text-slate-950 space-y-4">
+        <div class="flex items-center justify-between">
+          <span class="font-display font-extrabold text-lg">Peluquería La Esquina</span>
+          <span class="px-2 py-0.5 rounded bg-slate-950 text-amber-400 text-[10px] font-bold uppercase">ACTIVO</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 bg-slate-950/15 p-3 rounded-2xl text-xs">
+          <div>
+            <span class="block text-[10px] uppercase font-bold opacity-75">Titular</span>
+            <strong id="walletHolderName" class="text-sm">Cliente VIP</strong>
+          </div>
+          <div class="text-right">
+            <span class="block text-[10px] uppercase font-bold opacity-75">Sellos</span>
+            <strong id="walletHolderPoints" class="text-sm">0 / 9</strong>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl flex flex-col items-center justify-center shadow-inner">
+          <div id="walletClientQrBox"></div>
+          <span id="walletPassSerial" class="font-mono text-[10px] text-slate-600 mt-2">ID: 3388000000023259851-VIP</span>
+        </div>
+
+        <button id="btnConfirmGoogleWallet" onclick="activateGoogleWalletPass()"
+          class="w-full py-3 rounded-xl bg-slate-950 hover:bg-slate-900 text-white font-bold text-xs uppercase tracking-wider shadow-lg transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-check-circle text-emerald-400"></i>
+          <span id="btnConfirmWalletLabel">Guardar y Activar en Google Wallet</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: CONFIRMACIÓN ELIMINAR CLIENTE -->
+  <div id="deleteClientConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl p-6 border border-rose-500/40 shadow-2xl text-center space-y-4">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-500/15 text-rose-500 flex items-center justify-center text-2xl">
+        <i class="fa-solid fa-user-xmark"></i>
+      </div>
+      <div>
+        <h3 class="font-bold text-lg text-slate-900 dark:text-white">¿Eliminar este cliente?</h3>
+        <p id="deleteClientModalText" class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+          Se borrarán todos sus datos y puntos acumulados de la lista.
+        </p>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 pt-2">
+        <button type="button" onclick="closeModal('deleteClientConfirmModal')"
+          class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs">
+          Cancelar
+        </button>
+        <button type="button" onclick="confirmDeleteClient()"
+          class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs uppercase tracking-wider shadow">
+          Sí, Eliminar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="mt-auto py-5 px-4 border-t border-slate-200 dark:border-slate-800/80 text-center text-xs text-slate-500 dark:text-slate-400">
+    <p class="font-semibold text-slate-700 dark:text-slate-300">LA ESQUINA FIDELIDAD · Peluquería La Esquina</p>
+    <p class="mt-0.5">C. Víctor Pérez, 2B, 30700 Torre-Pacheco, Murcia · Tel / WhatsApp Oficial</p>
+  </footer>
+
+  <!-- ==================== LÓGICA DE APLICACIÓN Y FIREBASE REALTIME DB ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getDatabase, ref, set, remove, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
+    const SHOP_COORDS = { lat: 37.7986, lng: -1.1307 };
+    const SALON_WHATSAPP_NUMBER = "34632640487";
+    const ADMIN_SECRET = "PE12345@*";
+    const FIREBASE_RTDB_URL = "https://la-esquina-fidelidad-default-rtdb.europe-west1.firebasedatabase.app/";
+    const LOCAL_STORAGE_KEY = "la_esquina_fidelidad_v3";
+
+    const DEFAULT_CONFIG = {
+      businessName: "Peluquería La Esquina",
+      walletIssuerId: "3388000000023259851",
+      targetPoints: 9,
+      rewardDescription: "La 10ª visita GRATIS (corte de pelo, barba, degradado, afeitado y más)",
+      geoFireMessage: "¡Alerta GeoFire! Estás cerca de Peluquería La Esquina (Torre-Pacheco, Murcia).",
+      visitCode: "ESQUINA-VISITA",
+      logoUrl: "",
+      showLang: true,
+      showDarkMode: true,
+      showWallet: true,
+      showGeoFire: true,
+      categories: [
+        {
+          id: "cat_corte_barba",
+          name: "Corte y Barba",
+          target: 9,
+          reward: "La 10ª visita GRATIS (corte de pelo, barba, degradado, afeitado y más)"
+        },
+        {
+          id: "cat_productos",
+          name: "Productos Peluquería",
+          target: 9,
+          reward: "El 10º producto GRATIS a elegir (ceras, aceites, champú o tónico)"
+        }
+      ]
+    };
+
+    window.appState = {
+      config: JSON.parse(JSON.stringify(DEFAULT_CONFIG)),
+      clients: {},
+      currentClientPhone: localStorage.getItem("esquina_client_phone") || null,
+      activeCategoryId: "cat_corte_barba",
+      isAdminAuthenticated: false,
+      currentLang: localStorage.getItem("esquina_lang") || "es",
+      radarWatchId: null,
+      radarTriggered: false,
+      html5QrScanner: null,
+      logoTapTimestamps: [],
+      adminTypedBuffer: "",
+      pendingDeleteClientKey: null
+    };
+
+    // ==================== INICIALIZAR FIREBASE REALTIME DB ====================
+    let db = null;
+    try {
+      const firebaseApp = initializeApp({ databaseURL: FIREBASE_RTDB_URL });
+      db = getDatabase(firebaseApp);
+    } catch (err) {
+      console.warn("Firebase fallback local:", err);
+    }
+
+    function loadLocalCache() {
+      try {
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.config) window.appState.config = { ...DEFAULT_CONFIG, ...parsed.config };
+          if (parsed.clients) window.appState.clients = parsed.clients;
+        }
+      } catch (e) {}
+    }
+
+    function saveLocalCache() {
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify({
+          config: window.appState.config,
+          clients: window.appState.clients
+        }));
+      } catch (e) {}
+    }
+
+    function sanitizePhoneKey(phone) {
+      return String(phone || "").replace(/[^a-zA-Z0-9]/g, "");
+    }
+
+    function findClientByPhone(phone) {
+      if (!phone) return null;
+      const clean = sanitizePhoneKey(phone);
+      if (window.appState.clients[clean]) {
+        return { key: clean, client: window.appState.clients[clean] };
+      }
+      for (const [k, c] of Object.entries(window.appState.clients)) {
+        if (sanitizePhoneKey(c.phone) === clean) {
+          return { key: k, client: c };
+        }
+      }
+      return null;
+    }
+
+    function initCloudSync() {
+      loadLocalCache();
+      renderAllUI();
+
+      if (!db) return;
+
+      onValue(ref(db, "config"), (snapshot) => {
+        const val = snapshot.val();
+        if (val) {
+          window.appState.config = { ...DEFAULT_CONFIG, ...val };
+          if (!Array.isArray(window.appState.config.categories) || window.appState.config.categories.length === 0) {
+            window.appState.config.categories = DEFAULT_CONFIG.categories;
+          }
+          saveLocalCache();
+          renderAllUI();
+        }
+      });
+
+      onValue(ref(db, "clients"), (snapshot) => {
+        const val = snapshot.val();
+        window.appState.clients = val || {};
+        saveLocalCache();
+        renderAllUI();
+        checkUrlCheckinParam();
+      });
+    }
+
+    window.persistConfigToCloud = async function () {
+      saveLocalCache();
+      if (db) {
+        try {
+          await set(ref(db, "config"), window.appState.config);
+        } catch (err) {
+          console.error("Error guardando config:", err);
+        }
+      }
+    };
+
+    window.persistClientToCloud = async function (clientObj) {
+      const key = sanitizePhoneKey(clientObj.phone);
+      if (!key) return;
+      window.appState.clients[key] = clientObj;
+      saveLocalCache();
+      if (db) {
+        try {
+          await set(ref(db, `clients/${key}`), clientObj);
+        } catch (err) {
+          console.error("Error guardando cliente:", err);
+        }
+      }
+    };
+
+    window.deleteClientFromCloud = async function (clientKey) {
+      delete window.appState.clients[clientKey];
+      saveLocalCache();
+      if (db) {
+        try {
+          await remove(ref(db, `clients/${clientKey}`));
+        } catch (err) {
+          console.error("Error eliminando cliente:", err);
+        }
+      }
+    };
+
+    // ==================== TRADUCCIONES MULTILINGÜES (ES / FR / AR) ====================
+    const I18N = {
+      es: {
+        welcomeTitle: "Acceso Tarjeta VIP",
+        welcomeSubtitle: "Entra con tu nombre y número de WhatsApp para ver tus tarjetas, recuperar tus sellos o crear una cuenta nueva.",
+        fullNameLabel: "Nombre completo",
+        whatsappLabel: "Número de WhatsApp",
+        activateCardBtn: "Entrar / Activar Mi Tarjeta VIP",
+        vipMember: "Socio VIP · Registro Verificado",
+        scanQrBtn: "Escanear QR / Sumar Punto",
+        clientLogoutBtn: "Salir",
+        yourCards: "Tus Tarjetas de Fidelidad (Elige dónde sumar)"
+      },
+      fr: {
+        welcomeTitle: "Accès Carte VIP",
+        welcomeSubtitle: "Entrez votre nom et numéro WhatsApp pour voir vos cartes, récupérer vos tampons ou créer un compte.",
+        fullNameLabel: "Nom complet",
+        whatsappLabel: "Numéro WhatsApp",
+        activateCardBtn: "Entrer / Activer Ma Carte VIP",
+        vipMember: "Membre VIP · Inscription Vérifiée",
+        scanQrBtn: "Scanner QR / Ajouter Point",
+        clientLogoutBtn: "Quitter",
+        yourCards: "Vos Cartes de Fidélité (Choisissez la carte)"
+      },
+      ar: {
+        welcomeTitle: "دخول البطاقة الملكية VIP",
+        welcomeSubtitle: "أدخل اسمك ورقم الواتساب للدخول إلى بطاقاتك، استرجاع نقاطك أو إنشاء بطاقة جديدة.",
+        fullNameLabel: "الاسم الكامل",
+        whatsappLabel: "رقم الواتساب",
+        activateCardBtn: "دخول / تفعيل بطاقتي VIP",
+        vipMember: "عضو VIP · اشتراك موثق",
+        scanQrBtn: "مسح QR / إضافة نقطة",
+        clientLogoutBtn: "خروج",
+        yourCards: "بطاقات الولاء الخاصة بك (اختر البطاقة لإضافة النقطة)"
+      }
+    };
+
+    window.changeLanguage = function (lang) {
+      window.appState.currentLang = lang;
+      localStorage.setItem("esquina_lang", lang);
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+
+      const dict = I18N[lang] || I18N.es;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+    };
+
+    // ==================== DARK MODE ====================
+    window.toggleDarkMode = function () {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle("dark");
+      document.getElementById("darkModeIcon").className = isDark ? "fa-solid fa-sun" : "fa-solid fa-moon";
+      localStorage.setItem("esquina_theme", isDark ? "dark" : "light");
+    };
+
+    if (localStorage.getItem("esquina_theme") === "light") {
+      document.documentElement.classList.remove("dark");
+      document.getElementById("darkModeIcon").className = "fa-solid fa-moon";
+    }
+
+    // ==================== REGISTRO, ENTRADA Y SALIDA LIBRE DEL CLIENTE ====================
+    window.registerClient = async function (e) {
+      e.preventDefault();
+      const name = document.getElementById("regName").value.trim();
+      const prefix = document.getElementById("regPrefix").value;
+      const rawPhone = document.getElementById("regPhone").value.replace(/\D/g, "");
+
+      if (!name || rawPhone.length < 6) {
+        showToast("Por favor introduce un nombre y teléfono válidos.", "error");
+        return;
+      }
+
+      const fullPhone = `${prefix}${rawPhone}`;
+      const existing = findClientByPhone(fullPhone);
+
+      let clientObj;
+      if (existing) {
+        clientObj = existing.client;
+        clientObj.name = name;
+        showToast(`¡Bienvenido de nuevo, ${name}! Tus tarjetas y puntos se han recuperado.`, "success");
+      } else {
+        clientObj = {
+          name,
+          phone: fullPhone,
+          pointsByCategory: {},
+          completedByCategory: {},
+          isLoyalVip: false,
+          lastVisit: new Date().toLocaleDateString("es-ES"),
+          walletActivated: false
+        };
+        showToast(`¡Bienvenido ${name}! Tu tarjeta VIP ya está activa.`, "success");
+      }
+
+      window.appState.currentClientPhone = clientObj.phone;
+      localStorage.setItem("esquina_client_phone", clientObj.phone);
+
+      await window.persistClientToCloud(clientObj);
+      renderAllUI();
+      playSuccessChime();
+    };
+
+    window.logoutClientSession = function () {
+      window.appState.currentClientPhone = null;
+      localStorage.removeItem("esquina_client_phone");
+      document.getElementById("regName").value = "";
+      document.getElementById("regPhone").value = "";
+      renderClientView();
+      showToast("Has salido de la cuenta. Puedes entrar con otro nombre y número cuando quieras.", "info");
+    };
+
+    // ==================== GESTIÓN DE PUNTOS, CATEGORÍAS Y ESCÁNER QR ====================
+    function getActiveCategory() {
+      const cats = window.appState.config.categories || DEFAULT_CONFIG.categories;
+      return cats.find((c) => c.id === window.appState.activeCategoryId) || cats[0];
+    }
+
+    window.selectCategoryTab = function (catId) {
+      window.appState.activeCategoryId = catId;
+      renderClientView();
+    };
+
+    let checkinUrlProcessed = false;
+    function checkUrlCheckinParam() {
+      if (checkinUrlProcessed) return;
+      const params = new URLSearchParams(window.location.search);
+      const checkinCode = params.get("checkin");
+      const targetCatParam = params.get("cat");
+      if (checkinCode && window.appState.currentClientPhone) {
+        checkinUrlProcessed = true;
+        window.history.replaceState({}, document.title, window.location.pathname);
+        if (checkinCode.toUpperCase() === (window.appState.config.visitCode || "ESQUINA-VISITA").toUpperCase()) {
+          addPointToCurrentClient("Escaneo QR en Salón", targetCatParam);
+        }
+      }
+    }
+
+    async function addPointToCurrentClient(sourceLabel = "Visita", forcedCatId = null) {
+      const found = findClientByPhone(window.appState.currentClientPhone);
+      if (!found) {
+        showToast("Inicia sesión primero con tu nombre y teléfono.", "error");
+        return;
+      }
+
+      const client = found.client;
+      const cats = window.appState.config.categories || DEFAULT_CONFIG.categories;
+      const cat = forcedCatId ? (cats.find((c) => c.id === forcedCatId) || getActiveCategory()) : getActiveCategory();
+      window.appState.activeCategoryId = cat.id;
+
+      const target = Number(cat.target) || 9;
+      if (!client.pointsByCategory) client.pointsByCategory = {};
+
+      let currentPts = Number(client.pointsByCategory[cat.id] || 0);
+      if (currentPts >= target) {
+        openRewardCelebrationModal();
+        return;
+      }
+
+      currentPts += 1;
+      client.pointsByCategory[cat.id] = currentPts;
+      client.lastVisit = new Date().toLocaleDateString("es-ES");
+
+      await window.persistClientToCloud(client);
+      renderAllUI();
+      playSuccessChime();
+      showToast(`¡Sello añadido en "${cat.name}" (${currentPts}/${target}) · ${sourceLabel}!`, "success");
+
+      if (currentPts >= target) {
+        setTimeout(() => openRewardCelebrationModal(), 500);
+      }
+    }
+
+    window.openRewardCelebrationModal = function () {
+      const found = findClientByPhone(window.appState.currentClientPhone);
+      const cat = getActiveCategory();
+      document.getElementById("rewardWinnerName").textContent = found ? found.client.name.toUpperCase() : "SOCIO VIP";
+      document.getElementById("rewardUnlockedText").textContent = cat.reward || window.appState.config.rewardDescription;
+      document.getElementById("rewardCelebrationModal").classList.remove("hidden");
+
+      if (typeof confetti === "function") {
+        confetti({ particleCount: 110, spread: 75, origin: { y: 0.6 } });
+      }
+    };
+
+    function getClientLoyaltyStats(client) {
+      const completedByCat = client && client.completedByCategory ? client.completedByCategory : {};
+      const counts = Object.values(completedByCat).map((n) => Number(n) || 0);
+      const totalCompleted = counts.reduce((sum, n) => sum + n, 0);
+      const maxInSingleCategory = counts.length > 0 ? Math.max(...counts) : 0;
+      const isLoyalVip = Boolean(client && client.isLoyalVip) || maxInSingleCategory >= 5 || totalCompleted >= 10;
+      return { completedByCat, totalCompleted, maxInSingleCategory, isLoyalVip };
+    }
+
+    window.sendWhatsAppRewardAndRedeem = async function () {
+      const found = findClientByPhone(window.appState.currentClientPhone);
+      const cat = getActiveCategory();
+      if (!found) return;
+      const client = found.client;
+
+      const rewardText = cat.reward || window.appState.config.rewardDescription;
+      const business = window.appState.config.businessName;
+
+      if (!client.completedByCategory) client.completedByCategory = {};
+      client.completedByCategory[cat.id] = (Number(client.completedByCategory[cat.id]) || 0) + 1;
+      client.lastCompletedAt = new Date().toLocaleDateString("es-ES");
+
+      const stats = getClientLoyaltyStats(client);
+      if (stats.isLoyalVip) {
+        client.isLoyalVip = true;
+      }
+
+      const vipNotice = stats.isLoyalVip
+        ? `\n👑 *SELLO CLIENTE FIEL ACTIVADO:* (${stats.totalCompleted} tarjetas completadas · Descuentos VIP en todas las ofertas)`
+        : `\n🏅 *Tarjetas completadas:* ${stats.totalCompleted} (${client.completedByCategory[cat.id]} en ${cat.name})`;
+
+      const message = `🎉 *¡PREMIO DESBLOQUEADO EN ${business.toUpperCase()}!* 🎉\n\n` +
+        `👤 *Cliente:* ${client.name}\n` +
+        `📱 *Teléfono del Cliente:* ${client.phone}\n` +
+        `💳 *Tarjeta Completada:* ${cat.name} (${cat.target}/${cat.target} sellos)\n` +
+        `🎁 *Regalo Ganado:* ${rewardText}${vipNotice}\n\n` +
+        `¡Hola Peluquería La Esquina! Acabo de completar mi tarjeta y quiero canjear mi premio. ✂️💈`;
+
+      client.pointsByCategory[cat.id] = 0;
+      await window.persistClientToCloud(client);
+      closeModal("rewardCelebrationModal");
+      renderAllUI();
+
+      const waUrl = `https://wa.me/${SALON_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+      window.open(waUrl, "_blank");
+    };
+
+    window.openClientScannerModal = function () {
+      const activeCat = getActiveCategory();
+      document.getElementById("scannerActiveCardName").textContent = activeCat.name;
+      document.getElementById("clientScannerModal").classList.remove("hidden");
+      try {
+        if (typeof Html5Qrcode !== "undefined") {
+          window.appState.html5QrScanner = new Html5Qrcode("reader");
+          window.appState.html5QrScanner.start(
+            { facingMode: "environment" },
+            { fps: 10, qrbox: { width: 200, height: 200 } },
+            (decodedText) => {
+              handleScannedQrString(decodedText);
+            },
+            () => {}
+          ).catch(() => {
+            document.getElementById("reader").innerHTML =
+              `<div class="p-6 text-center text-xs text-slate-400"><i class="fa-solid fa-camera-slash text-2xl text-amber-500 mb-2 block"></i>Cámara no disponible o sin permiso.<br>Introduce el código del mostrador abajo.</div>`;
+          });
+        }
+      } catch (e) {
+        console.warn("Scanner fallback:", e);
+      }
+    };
+
+    window.closeClientScannerModal = function () {
+      document.getElementById("clientScannerModal").classList.add("hidden");
+      if (window.appState.html5QrScanner) {
+        window.appState.html5QrScanner.stop().catch(() => {});
+        window.appState.html5QrScanner = null;
+      }
+    };
+
+    function handleScannedQrString(text) {
+      const validCode = (window.appState.config.visitCode || "ESQUINA-VISITA").toUpperCase();
+      if (text.toUpperCase().includes(validCode)) {
+        let detectedCatId = null;
+        try {
+          const parsedUrl = new URL(text);
+          const catParam = parsedUrl.searchParams.get("cat");
+          if (catParam && (window.appState.config.categories || []).some((c) => c.id === catParam)) {
+            detectedCatId = catParam;
+          }
+        } catch (e) {}
+
+        closeClientScannerModal();
+        addPointToCurrentClient("Escaneo QR Cámara", detectedCatId);
+      } else {
+        showToast("Código QR no reconocido. Usa el QR oficial de Peluquería La Esquina.", "error");
+      }
+    }
+
+    window.submitManualVisitCode = function (e) {
+      e.preventDefault();
+      const inputVal = document.getElementById("clientVisitCodeInput").value.trim().toUpperCase();
+      const validCode = (window.appState.config.visitCode || "ESQUINA-VISITA").toUpperCase();
+      if (inputVal === validCode) {
+        document.getElementById("clientVisitCodeInput").value = "";
+        closeClientScannerModal();
+        addPointToCurrentClient("Código Mostrador Validado");
+      } else {
+        showToast("Código incorrecto. Pídelo en recepción (ej: ESQUINA-VISITA).", "error");
+      }
+    };
+
+    // ==================== GOOGLE WALLET DIGITAL PASS ====================
+    window.openGoogleWalletModal = function () {
+      const found = findClientByPhone(window.appState.currentClientPhone);
+      const client = found ? found.client : null;
+      const cat = getActiveCategory();
+      const issuerId = window.appState.config.walletIssuerId || "3388000000023259851";
+
+      document.getElementById("modalWalletIssuer").textContent = issuerId;
+      document.getElementById("walletHolderName").textContent = client ? client.name : "Socio VIP";
+      const pts = client && client.pointsByCategory ? (client.pointsByCategory[cat.id] || 0) : 0;
+      document.getElementById("walletHolderPoints").textContent = `${pts} / ${cat.target}`;
+      document.getElementById("walletPassSerial").textContent = `ID: ${issuerId}-${client ? client.phone : "VIP"}`;
+
+      const qrBox = document.getElementById("walletClientQrBox");
+      qrBox.innerHTML = "";
+      new QRCode(qrBox, {
+        text: `GOOGLE_WALLET:${issuerId}:${client ? client.phone : "VIP"}`,
+        width: 120,
+        height: 120,
+        colorDark: "#0f172a",
+        colorLight: "#ffffff"
+      });
+
+      document.getElementById("googleWalletModal").classList.remove("hidden");
+    };
+
+    window.activateGoogleWalletPass = async function () {
+      const found = findClientByPhone(window.appState.currentClientPhone);
+      const client = found ? found.client : null;
+      const cat = getActiveCategory();
+      const btnLabel = document.getElementById("btnConfirmWalletLabel");
+      const originalText = btnLabel.textContent;
+
+      btnLabel.textContent = "Conectando con Google Wallet...";
+
+      if (client) {
+        client.walletActivated = true;
+        await window.persistClientToCloud(client);
+      }
+
+      document.getElementById("walletStatusBadge").textContent = "✓ Activado en Wallet";
+      document.getElementById("walletStatusBadge").className = "text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-500";
+
+      try {
+        const pts = client && client.pointsByCategory ? (client.pointsByCategory[cat.id] || 0) : 0;
+        const stats = client ? getClientLoyaltyStats(client) : { isLoyalVip: false };
+        const response = await fetch("/.netlify/functions/create-wallet-pass", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: client ? client.name : "Socio VIP",
+            phone: client ? client.phone : "VIP",
+            points: pts,
+            target: cat.target || 9,
+            categoryName: cat.name,
+            reward: cat.reward || window.appState.config.rewardDescription,
+            businessName: window.appState.config.businessName,
+            logoUrl: window.appState.config.logoUrl || "",
+            isLoyalVip: stats.isLoyalVip,
+            origin: window.location.origin
+          })
+        });
+
+        const data = await response.json();
+        if (response.ok && data.saveUrl) {
+          btnLabel.textContent = originalText;
+          closeModal("googleWalletModal");
+          playSuccessChime();
+          showToast("Abriendo pase oficial de Google Wallet...", "success");
+          window.location.href = data.saveUrl;
+          return;
+        } else {
+          btnLabel.textContent = originalText;
+          showToast("Error Wallet: " + (data.error || "Revisa Keys en Netlify"), "error");
+          return;
+        }
+      } catch (err) {
+        btnLabel.textContent = originalText;
+        showToast("Error de conexión con Netlify Function: " + err.message, "error");
+      }
+    };
+
+    // ==================== GEOFIRE / RADAR GPS REAL ====================
+    function calculateDistanceMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371e3;
+      const rad = Math.PI / 180;
+      const dLat = (lat2 - lat1) * rad;
+      const dLon = (lon2 - lon1) * rad;
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * rad) * Math.cos(lat2 * rad) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return Math.round(R * c);
+    }
+
+    window.toggleGeoRadar = function () {
+      const btnLabel = document.getElementById("btnRadarLabel");
+      const iconBox = document.getElementById("radarIconContainer");
+      const statusText = document.getElementById("gpsDistanceStatus");
+
+      if (window.appState.radarWatchId !== null) {
+        navigator.geolocation.clearWatch(window.appState.radarWatchId);
+        window.appState.radarWatchId = null;
+        window.appState.radarTriggered = false;
+        btnLabel.textContent = "Activar Radar GPS";
+        iconBox.classList.remove("radar-pulse");
+        statusText.textContent = "Radar detenido · Radio 200m";
+        showToast("Radar GPS desactivado.", "info");
+        return;
+      }
+
+      if (!("geolocation" in navigator)) {
+        showToast("Tu dispositivo o navegador no soporta geolocalización GPS.", "error");
+        return;
+      }
+
+      btnLabel.textContent = "Detener Radar";
+      iconBox.classList.add("radar-pulse");
+      statusText.textContent = "Buscando señal GPS...";
+
+      if ("Notification" in window && Notification.permission === "default") {
+        Notification.requestPermission().catch(() => {});
+      }
+
+      window.appState.radarWatchId = navigator.geolocation.watchPosition(
+        (pos) => {
+          const dist = calculateDistanceMeters(
+            pos.coords.latitude,
+            pos.coords.longitude,
+            SHOP_COORDS.lat,
+            SHOP_COORDS.lng
+          );
+          statusText.textContent = `Distancia al local: ${dist}m (Radio 200m)`;
+
+          if (dist <= 200 && !window.appState.radarTriggered) {
+            window.appState.radarTriggered = true;
+            triggerGeoFireNotification(dist);
+          } else if (dist > 250) {
+            window.appState.radarTriggered = false;
+          }
+        },
+        () => {
+          statusText.textContent = "Permiso GPS denegado · Usa 'Simular Cerca'";
+          showToast("No se pudo obtener la ubicación GPS. Revisa los permisos o usa 'Simular Cerca'.", "error");
+        },
+        { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }
+      );
+    };
+
+    function triggerGeoFireNotification(distanceMeters = null) {
+      const msg = window.appState.config.geoFireMessage ||
+        "¡Alerta GeoFire! Estás cerca de Peluquería La Esquina (Torre-Pacheco, Murcia).";
+      const fullMsg = distanceMeters !== null ? `${msg} (${distanceMeters}m)` : msg;
+
+      document.getElementById("geoFireBannerText").textContent = fullMsg;
+      document.getElementById("geoFireBanner").classList.remove("hidden");
+      playSuccessChime();
+
+      if ("Notification" in window && Notification.permission === "granted") {
+        try {
+          new Notification("LA ESQUINA FIDELIDAD · GeoFire", { body: fullMsg });
+        } catch (e) {}
+      }
+    }
+
+    window.simulateProximityAlert = function () {
+      document.getElementById("gpsDistanceStatus").textContent = "Simulación activa · A 45m del local";
+      triggerGeoFireNotification(45);
+    };
+
+    window.closeGeoBanner = function () {
+      document.getElementById("geoFireBanner").classList.add("hidden");
+    };
+
+    // ==================== ACCESO OCULTO ADMIN ====================
+    window.openAdminLoginPrompt = function () {
+      if (window.appState.isAdminAuthenticated) {
+        handleAdminHeaderClick();
+        return;
+      }
+      document.getElementById("adminSecretCodeInput").value = "";
+      document.getElementById("adminLoginModal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("adminSecretCodeInput").focus(), 100);
+    };
+
+    window.handleLogoSecretTap = function () {
+      const now = Date.now();
+      window.appState.logoTapTimestamps = window.appState.logoTapTimestamps.filter((ts) => now - ts <= 2500);
+      window.appState.logoTapTimestamps.push(now);
+
+      const count = window.appState.logoTapTimestamps.length;
+      if (count >= 5) {
+        window.appState.logoTapTimestamps = [];
+        showToast("Acceso administrativo desbloqueado.", "info");
+        openAdminLoginPrompt();
+      } else if (count >= 2) {
+        showToast(`Toque ${count}/5 para acceso oculto...`, "info");
+      }
+    };
+
+    function checkAdminRouteTriggers() {
+      const hash = (window.location.hash || "").toLowerCase();
+      const search = (window.location.search || "").toLowerCase();
+      const pathname = (window.location.pathname || "").toLowerCase();
+
+      if (
+        hash === "#/admin" ||
+        hash === "#admin" ||
+        search.includes("admin") ||
+        pathname.endsWith("/admin")
+      ) {
+        openAdminLoginPrompt();
+      }
+    }
+
+    window.addEventListener("hashchange", checkAdminRouteTriggers);
+    document.addEventListener("keydown", (e) => {
+      if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+      if (e.key.length === 1) {
+        window.appState.adminTypedBuffer = (window.appState.adminTypedBuffer + e.key).slice(-6).toLowerCase();
+        if (window.appState.adminTypedBuffer.endsWith("/admin")) {
+          window.appState.adminTypedBuffer = "";
+          openAdminLoginPrompt();
+        }
+      }
+    });
+
+    window.handleAdminHeaderClick = function () {
+      if (window.appState.isAdminAuthenticated) {
+        const adminView = document.getElementById("adminDashboardView");
+        const clientView = document.getElementById("clientView");
+        const isCurrentlyAdmin = !adminView.classList.contains("hidden");
+
+        if (isCurrentlyAdmin) {
+          adminView.classList.add("hidden");
+          clientView.classList.remove("hidden");
+          document.getElementById("adminBtnLabel").textContent = "Panel Admin";
+        } else {
+          clientView.classList.add("hidden");
+          adminView.classList.remove("hidden");
+          document.getElementById("adminBtnLabel").textContent = "Ver Tarjeta Cliente";
+          populateAdminFormFields();
+        }
+      } else {
+        openAdminLoginPrompt();
+      }
+    };
+
+    window.verifyAdminCode = function (e) {
+      e.preventDefault();
+      const entered = document.getElementById("adminSecretCodeInput").value.trim();
+      if (entered === ADMIN_SECRET) {
+        window.appState.isAdminAuthenticated = true;
+        closeModal("adminLoginModal");
+        document.getElementById("clientView").classList.add("hidden");
+        document.getElementById("adminDashboardView").classList.remove("hidden");
+        const adminBtn = document.getElementById("adminAccessBtn");
+        adminBtn.classList.remove("hidden");
+        document.getElementById("adminBtnIcon").className = "fa-solid fa-eye text-amber-400";
+        document.getElementById("adminBtnLabel").textContent = "Ver Tarjeta Cliente";
+        populateAdminFormFields();
+        showToast("Acceso concedido al Panel de Control.", "success");
+      } else {
+        showToast("Código de acceso incorrecto.", "error");
+      }
+    };
+
+    window.logoutAdmin = function () {
+      window.appState.isAdminAuthenticated = false;
+      document.getElementById("adminDashboardView").classList.add("hidden");
+      document.getElementById("clientView").classList.remove("hidden");
+      document.getElementById("adminAccessBtn").classList.add("hidden");
+      if (window.location.hash.toLowerCase().includes("admin")) {
+        window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
+      }
+      showToast("Sesión de administrador cerrada.", "info");
+    };
+
+    // ==================== SINCRONIZACIÓN DE CATEGORÍAS EN TODOS LOS SELECTORES ====================
+    function syncAllCategorySelects() {
+      const cats = window.appState.config.categories || DEFAULT_CONFIG.categories;
+
+      const presetSelect = document.getElementById("cfgCardPreset");
+      if (presetSelect) {
+        const currentVal = presetSelect.value;
+        presetSelect.innerHTML = `<option value="">-- Elegir tipo de tarjeta --</option>` +
+          cats.map((c) => `<option value="${c.id}">${c.name} (${c.target} + GRATIS)</option>`).join("") +
+          `<option value="preset_solo_corte">Solo Corte de Pelo (9 + 10º GRATIS)</option>` +
+          `<option value="preset_vip_total">Tratamiento VIP Completo (9 + 10º GRATIS)</option>`;
+        if (currentVal) presetSelect.value = currentVal;
+      }
+
+      const serviceSelect = document.getElementById("adminServiceType");
+      if (serviceSelect) {
+        const prevService = serviceSelect.value;
+        serviceSelect.innerHTML = cats.map((c) => `<option value="${c.id}">${c.name}</option>`).join("");
+        if (prevService && cats.some((c) => c.id === prevService)) {
+          serviceSelect.value = prevService;
+        }
+      }
+
+      const tableFilter = document.getElementById("adminTableCategoryFilter");
+      if (tableFilter) {
+        const prevFilter = tableFilter.value;
+        tableFilter.innerHTML = cats.map((c) => `<option value="${c.id}">Tarjeta: ${c.name}</option>`).join("");
+        if (prevFilter && cats.some((c) => c.id === prevFilter)) {
+          tableFilter.value = prevFilter;
+        }
+      }
+    }
+
+    window.onAdminServiceCategoryChange = function () {
+      const serviceSelect = document.getElementById("adminServiceType");
+      const tableFilter = document.getElementById("adminTableCategoryFilter");
+      if (serviceSelect && tableFilter && serviceSelect.value) {
+        tableFilter.value = serviceSelect.value;
+        renderAdminClientsTable();
+      }
+    };
+
+    function populateAdminFormFields() {
+      const cfg = window.appState.config;
+      document.getElementById("cfgBusinessName").value = cfg.businessName;
+      document.getElementById("cfgWalletIssuerId").value = cfg.walletIssuerId;
+      document.getElementById("cfgTargetPoints").value = cfg.targetPoints;
+      document.getElementById("cfgRewardDesc").value = cfg.rewardDescription;
+      document.getElementById("cfgGeoFireMsg").value = cfg.geoFireMessage;
+      document.getElementById("cfgVisitCode").value = cfg.visitCode;
+      document.getElementById("cfgLogoUrl").value = cfg.logoUrl || "";
+      document.getElementById("cfgShowLang").checked = cfg.showLang !== false;
+      document.getElementById("cfgShowDarkMode").checked = cfg.showDarkMode !== false;
+      document.getElementById("cfgShowWallet").checked = cfg.showWallet !== false;
+      document.getElementById("cfgShowGeoFire").checked = cfg.showGeoFire !== false;
+
+      updateAdminLogoPreview(cfg.logoUrl);
+      syncAllCategorySelects();
+      renderAdminCategoriesList();
+      renderAdminClientsTable();
+    }
+
+    window.handleLogoFileUpload = function (event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const dataUrl = e.target.result;
+        window.appState.config.logoUrl = dataUrl;
+        document.getElementById("cfgLogoUrl").value = "";
+        updateAdminLogoPreview(dataUrl);
+        renderHeaderAndBranding();
+        showToast("Logo cargado. Pulsa 'Guardar Configuración' para fijarlo.", "info");
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.previewLogoFromUrl = function (url) {
+      window.appState.config.logoUrl = url.trim();
+      updateAdminLogoPreview(url.trim());
+      renderHeaderAndBranding();
+    };
+
+    window.removeBusinessLogo = async function () {
+      window.appState.config.logoUrl = "";
+      document.getElementById("cfgLogoUrl").value = "";
+      updateAdminLogoPreview("");
+      renderHeaderAndBranding();
+      await window.persistConfigToCloud();
+      showToast("Logo eliminado correctamente.", "info");
+    };
+
+    function updateAdminLogoPreview(src) {
+      const img = document.getElementById("adminLogoPreview");
+      const ph = document.getElementById("adminLogoPlaceholder");
+      if (src) {
+        img.src = src;
+        img.classList.remove("hidden");
+        ph.classList.add("hidden");
+      } else {
+        img.classList.add("hidden");
+        ph.classList.remove("hidden");
+      }
+    }
+
+    window.applyCardPreset = function (presetId) {
+      const descEl = document.getElementById("cfgRewardDesc");
+      const targetEl = document.getElementById("cfgTargetPoints");
+      const cats = window.appState.config.categories || [];
+      const foundCat = cats.find((c) => c.id === presetId);
+
+      if (foundCat) {
+        targetEl.value = foundCat.target;
+        descEl.value = foundCat.reward;
+      } else if (presetId === "preset_solo_corte") {
+        targetEl.value = 9;
+        descEl.value = "El 10º corte de pelo completamente GRATIS";
+      } else if (presetId === "preset_vip_total") {
+        targetEl.value = 9;
+        descEl.value = "10ª sesión VIP GRATIS (Corte + Barba + Mascarilla Facial)";
+      }
+    };
+
+    window.saveAdminConfig = async function () {
+      const cfg = window.appState.config;
+      cfg.businessName = document.getElementById("cfgBusinessName").value.trim() || "Peluquería La Esquina";
+      cfg.walletIssuerId = document.getElementById("cfgWalletIssuerId").value.trim() || "3388000000023259851";
+      cfg.targetPoints = Math.max(1, Number(document.getElementById("cfgTargetPoints").value) || 9);
+      cfg.rewardDescription = document.getElementById("cfgRewardDesc").value.trim();
+      cfg.geoFireMessage = document.getElementById("cfgGeoFireMsg").value.trim();
+      cfg.visitCode = document.getElementById("cfgVisitCode").value.trim().toUpperCase() || "ESQUINA-VISITA";
+
+      cfg.showLang = document.getElementById("cfgShowLang").checked;
+      cfg.showDarkMode = document.getElementById("cfgShowDarkMode").checked;
+      cfg.showWallet = document.getElementById("cfgShowWallet").checked;
+      cfg.showGeoFire = document.getElementById("cfgShowGeoFire").checked;
+
+      const selectedPreset = document.getElementById("cfgCardPreset").value;
+      const targetCat = cfg.categories.find((c) => c.id === selectedPreset) || cfg.categories[0];
+      if (targetCat) {
+        targetCat.target = cfg.targetPoints;
+        targetCat.reward = cfg.rewardDescription;
+      }
+
+      await window.persistConfigToCloud();
+      renderAllUI();
+      playSuccessChime();
+      showToast("¡Configuración guardada y aplicada en tiempo real!", "success");
+    };
+
+    window.addNewLoyaltyCategory = async function () {
+      const name = document.getElementById("newCatName").value.trim();
+      const target = Math.max(1, Number(document.getElementById("newCatTarget").value) || 9);
+      const reward = document.getElementById("newCatReward").value.trim();
+
+      if (!name || !reward) {
+        showToast("Escribe el nombre de la categoría y la descripción del regalo.", "error");
+        return;
+      }
+
+      const newCat = {
+        id: "cat_" + Date.now(),
+        name,
+        target,
+        reward
+      };
+
+      window.appState.config.categories.push(newCat);
+      document.getElementById("newCatName").value = "";
+      document.getElementById("newCatReward").value = "";
+
+      await window.persistConfigToCloud();
+      syncAllCategorySelects();
+      renderAdminCategoriesList();
+      renderClientView();
+      showToast(`Tarjeta "${name}" creada y sincronizada en todos los menús.`, "success");
+    };
+
+    window.deleteLoyaltyCategory = async function (catId) {
+      if (window.appState.config.categories.length <= 1) {
+        showToast("Debe existir al menos una tarjeta de fidelidad activa.", "error");
+        return;
+      }
+      window.appState.config.categories = window.appState.config.categories.filter((c) => c.id !== catId);
+      if (window.appState.activeCategoryId === catId) {
+        window.appState.activeCategoryId = window.appState.config.categories[0].id;
+      }
+      await window.persistConfigToCloud();
+      syncAllCategorySelects();
+      renderAdminCategoriesList();
+      renderClientView();
+      showToast("Categoría eliminada.", "info");
+    };
+
+    function renderAdminCategoriesList() {
+      const container = document.getElementById("adminCategoriesList");
+      const cats = window.appState.config.categories || [];
+      container.innerHTML = cats.map((c) => `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-xs text-slate-900 dark:text-white">${c.name}</span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500 text-[10px] font-bold">Meta: ${c.target} + Regalo</span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${c.reward}</p>
+          </div>
+          <button type="button" onclick="deleteLoyaltyCategory('${c.id}')" class="text-rose-500 hover:bg-rose-500/10 p-2 rounded-lg transition shrink-0">
+            <i class="fa-solid fa-trash-can text-xs"></i>
+          </button>
+        </div>
+      `).join("");
+    }
+
+    // ==================== GENERADOR QR SINCRONIZADO CON TODAS LAS TARJETAS ====================
+    window.generateShopQrCode = function () {
+      const code = document.getElementById("cfgVisitCode").value.trim().toUpperCase() || "ESQUINA-VISITA";
+      const business = document.getElementById("cfgBusinessName").value.trim() || "Peluquería La Esquina";
+      const mode = document.getElementById("qrGenerationMode").value;
+      const selectedCatId = document.getElementById("adminServiceType").value;
+      const cats = window.appState.config.categories || DEFAULT_CONFIG.categories;
+      const selectedCat = cats.find((c) => c.id === selectedCatId) || cats[0];
+
+      const baseUrl = window.location.href.split("?")[0];
+      let checkinUrl = `${baseUrl}?checkin=${encodeURIComponent(code)}`;
+
+      if (mode === "specific" && selectedCat) {
+        checkinUrl += `&cat=${encodeURIComponent(selectedCat.id)}`;
+        document.getElementById("qrPosterBadge").textContent = `TARJETA: ${selectedCat.name.toUpperCase()}`;
+        document.getElementById("qrPosterSubtitle").textContent = `Suma punto directo en "${selectedCat.name}"`;
+      } else {
+        document.getElementById("qrPosterBadge").textContent = "QR UNIVERSAL · TODAS LAS TARJETAS";
+        document.getElementById("qrPosterSubtitle").textContent = "Elige tu tarjeta en el móvil y escanea este código";
+      }
+
+      const qrContainer = document.getElementById("qrcodeCanvas");
+      qrContainer.innerHTML = "";
+      new QRCode(qrContainer, {
+        text: checkinUrl,
+        width: 190,
+        height: 190,
+        colorDark: "#0f172a",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.H
+      });
+
+      document.getElementById("qrPosterTitle").textContent = business;
+      document.getElementById("qrCodeValueText").textContent = `Código: ${code}`;
+      document.getElementById("shopQrContainer").classList.remove("hidden");
+      showToast("QR generado y sincronizado correctamente.", "success");
+    };
+
+    window.downloadShopQrPng = function () {
+      const canvas = document.querySelector("#qrcodeCanvas canvas");
+      if (!canvas) return;
+      const link = document.createElement("a");
+      link.download = "QR-Peluqueria-La-Esquina.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    };
+
+    // ==================== GESTIÓN DE CLIENTES (+ / - PUNTOS, AÑADIR, ELIMINAR) ====================
+    function getAdminSelectedCategory() {
+      const cats = window.appState.config.categories || DEFAULT_CONFIG.categories;
+      const filterEl = document.getElementById("adminTableCategoryFilter");
+      const chosenId = filterEl && filterEl.value ? filterEl.value : cats[0].id;
+      return cats.find((c) => c.id === chosenId) || cats[0];
+    }
+
+    window.adminAddNewClientManually = async function (e) {
+      e.preventDefault();
+      const name = document.getElementById("adminNewClientName").value.trim();
+      const prefix = document.getElementById("adminNewClientPrefix").value;
+      const rawPhone = document.getElementById("adminNewClientPhone").value.replace(/\D/g, "");
+
+      if (!name || rawPhone.length < 6) {
+        showToast("Introduce un nombre y teléfono válido.", "error");
+        return;
+      }
+
+      const fullPhone = `${prefix}${rawPhone}`;
+      const existing = findClientByPhone(fullPhone);
+      if (existing) {
+        showToast("Este número ya está registrado en la lista.", "info");
+        return;
+      }
+
+      const newClient = {
+        name,
+        phone: fullPhone,
+        pointsByCategory: {},
+        completedByCategory: {},
+        isLoyalVip: false,
+        lastVisit: new Date().toLocaleDateString("es-ES"),
+        walletActivated: false
+      };
+
+      await window.persistClientToCloud(newClient);
+      document.getElementById("adminNewClientName").value = "";
+      document.getElementById("adminNewClientPhone").value = "";
+      renderAdminClientsTable();
+      showToast(`Cliente ${name} añadido correctamente.`, "success");
+    };
+
+    window.adminAddVisitToSelectedClient = async function () {
+      const key = document.getElementById("adminQuickClientSelect").value;
+      const catId = document.getElementById("adminServiceType").value;
+      if (!key || !window.appState.clients[key]) {
+        showToast("Selecciona primero un cliente de la lista.", "error");
+        return;
+      }
+      await adminAdjustClientPoints(key, 1, catId);
+    };
+
+    window.adminSubtractVisitFromSelectedClient = async function () {
+      const key = document.getElementById("adminQuickClientSelect").value;
+      const catId = document.getElementById("adminServiceType").value;
+      if (!key || !window.appState.clients[key]) {
+        showToast("Selecciona primero un cliente de la lista.", "error");
+        return;
+      }
+      await adminAdjustClientPoints(key, -1, catId);
+    };
+
+    window.adminAdjustClientPoints = async function (clientKey, delta, forcedCatId = null) {
+      const client = window.appState.clients[clientKey];
+      if (!client) return;
+      const cats = window.appState.config.categories || DEFAULT_CONFIG.categories;
+      const cat = forcedCatId ? (cats.find((c) => c.id === forcedCatId) || getAdminSelectedCategory()) : getAdminSelectedCategory();
+      const target = Number(cat.target) || 9;
+
+      if (!client.pointsByCategory) client.pointsByCategory = {};
+      let pts = Number(client.pointsByCategory[cat.id] || 0);
+
+      if (delta > 0) {
+        if (pts >= target) {
+          client.pointsByCategory[cat.id] = 0;
+          if (!client.completedByCategory) client.completedByCategory = {};
+          client.completedByCategory[cat.id] = (Number(client.completedByCategory[cat.id]) || 0) + 1;
+          const stats = getClientLoyaltyStats(client);
+          if (stats.isLoyalVip) client.isLoyalVip = true;
+          showToast(
+            stats.isLoyalVip
+              ? `¡Premio canjeado y 👑 SELLO CLIENTE FIEL desbloqueado para ${client.name}!`
+              : `Premio canjeado para ${client.name} en "${cat.name}". Tarjetas completadas: ${stats.totalCompleted}.`,
+            "success"
+          );
+        } else {
+          pts += 1;
+          client.pointsByCategory[cat.id] = pts;
+          client.lastVisit = new Date().toLocaleDateString("es-ES");
+          showToast(`+1 punto añadido a ${client.name} (${pts}/${target}) en "${cat.name}".`, "success");
+        }
+      } else if (delta < 0) {
+        if (pts <= 0) {
+          showToast(`${client.name} ya tiene 0 puntos en "${cat.name}".`, "info");
+          return;
+        }
+        pts = Math.max(0, pts - 1);
+        client.pointsByCategory[cat.id] = pts;
+        showToast(`-1 punto restado a ${client.name} (${pts}/${target}) en "${cat.name}".`, "info");
+      }
+
+      await window.persistClientToCloud(client);
+      renderAllUI();
+    };
+
+    window.askDeleteClient = function (clientKey) {
+      const client = window.appState.clients[clientKey];
+      if (!client) return;
+      window.appState.pendingDeleteClientKey = clientKey;
+      document.getElementById("deleteClientModalText").textContent =
+        `¿Seguro que quieres eliminar a "${client.name}" (${client.phone}) de la lista?`;
+      document.getElementById("deleteClientConfirmModal").classList.remove("hidden");
+    };
+
+    window.confirmDeleteClient = async function () {
+      const key = window.appState.pendingDeleteClientKey;
+      if (!key) return;
+      const deletedClient = window.appState.clients[key];
+      await window.deleteClientFromCloud(key);
+      window.appState.pendingDeleteClientKey = null;
+      closeModal("deleteClientConfirmModal");
+      renderAllUI();
+      showToast(`Cliente ${deletedClient ? deletedClient.name : ""} eliminado correctamente.`, "info");
+    };
+
+    function renderAdminClientsTable() {
+      const tbody = document.getElementById("adminClientsTableBody");
+      const quickSelect = document.getElementById("adminQuickClientSelect");
+      const entries = Object.entries(window.appState.clients);
+      const cat = getAdminSelectedCategory();
+
+      document.getElementById("totalClientsBadge").textContent = `${entries.length} Clientes Guardados`;
+
+      const prevQuick = quickSelect.value;
+      quickSelect.innerHTML = `<option value="">-- Selecciona un cliente registrado (${entries.length}) --</option>` +
+        entries.map(([key, c]) => `<option value="${key}">${c.name} (${c.phone})</option>`).join("");
+      if (prevQuick && window.appState.clients[prevQuick]) quickSelect.value = prevQuick;
+
+      if (entries.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-400">Aún no hay clientes registrados.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = entries.map(([key, c]) => {
+        const pts = c.pointsByCategory ? (c.pointsByCategory[cat.id] || 0) : 0;
+        const cleanPhone = String(c.phone || "").replace(/\D/g, "");
+        const stats = getClientLoyaltyStats(c);
+        const completedInThisCat = stats.completedByCat[cat.id] || 0;
+
+        const vipBadgeHtml = stats.isLoyalVip
+          ? `<span class="ml-1.5 px-2 py-0.5 rounded-full gold-gradient text-slate-950 text-[10px] font-extrabold uppercase">👑 CLIENTE FIEL</span>`
+          : "";
+
+        const completedBadgeHtml = stats.totalCompleted > 0
+          ? `<div class="text-[11px] font-bold text-emerald-500 mt-0.5"><i class="fa-solid fa-medal mr-1"></i>Completadas: ${stats.totalCompleted} total (${completedInThisCat} en ${cat.name})</div>`
+          : `<div class="text-[10px] text-slate-400 mt-0.5">0 tarjetas completadas</div>`;
+
+        return `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+            <td class="p-3.5">
+              <div class="font-semibold text-slate-900 dark:text-white flex items-center flex-wrap gap-1">
+                <span>${c.name}</span>
+                ${vipBadgeHtml}
+              </div>
+              ${completedBadgeHtml}
+            </td>
+            <td class="p-3.5 font-mono text-xs text-emerald-600 dark:text-emerald-400">${c.phone}</td>
+            <td class="p-3.5 text-xs text-slate-500">${cat.name}</td>
+            <td class="p-3.5">
+              <span class="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-500 font-bold text-xs">${pts} / ${cat.target}</span>
+            </td>
+            <td class="p-3.5 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" onclick="adminAdjustClientPoints('${key}', -1)" title="Restar 1 punto"
+                  class="px-2.5 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-rose-500/20 text-slate-700 dark:text-slate-200 hover:text-rose-500 font-extrabold text-xs transition">
+                  -1
+                </button>
+                <button type="button" onclick="adminAdjustClientPoints('${key}', 1)" title="Sumar 1 punto"
+                  class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs transition">
+                  +1
+                </button>
+                <a href="https://wa.me/${cleanPhone}" target="_blank" title="Abrir chat WhatsApp"
+                  class="inline-flex items-center px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-500 font-bold text-xs transition">
+                  <i class="fa-brands fa-whatsapp"></i>
+                </a>
+                <button type="button" onclick="askDeleteClient('${key}')" title="Eliminar cliente"
+                  class="inline-flex items-center px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500 text-rose-500 hover:text-white font-bold text-xs transition">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    window.prepareMassBroadcast = function () {
+      const rawMsg = document.getElementById("broadcastMessageInput").value.trim();
+      const clientsArr = Object.values(window.appState.clients);
+      const listContainer = document.getElementById("broadcastRecipientsList");
+
+      if (!rawMsg) {
+        showToast("Escribe primero el mensaje de la oferta o promoción.", "error");
+        return;
+      }
+
+      if (clientsArr.length === 0) {
+        showToast("No hay clientes registrados en la base de datos.", "error");
+        return;
+      }
+
+      const siteUrl = window.location.href.split("?")[0];
+      const finalMsg = `${rawMsg}\n\n📲 Consulta tus sellos VIP aquí: ${siteUrl}`;
+
+      listContainer.classList.remove("hidden");
+      listContainer.innerHTML = clientsArr.map((c) => {
+        const cleanPhone = String(c.phone || "").replace(/\D/g, "");
+        const waHref = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(finalMsg)}`;
+        const smsHref = `sms:${c.phone}?body=${encodeURIComponent(finalMsg)}`;
+        return `
+          <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-950/80 border border-white/10">
+            <div>
+              <p class="font-bold text-xs text-white">${c.name}</p>
+              <p class="text-[11px] font-mono text-emerald-400">${c.phone}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <a href="${waHref}" target="_blank" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition flex items-center gap-1">
+                <i class="fa-brands fa-whatsapp"></i> WhatsApp
+              </a>
+              <a href="${smsHref}" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-xs transition flex items-center gap-1">
+                <i class="fa-solid fa-comment-sms"></i> SMS
+              </a>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      showToast(`Lista de envío lista para ${clientsArr.length} clientes.`, "success");
+    };
+
+    window.sendGoogleWalletMassPush = async function () {
+      const title = document.getElementById("walletPushTitleInput").value.trim() || "Peluquería La Esquina";
+      const message = document.getElementById("walletPushBodyInput").value.trim();
+      const clientsArr = Object.values(window.appState.clients);
+
+      if (!message) {
+        showToast("Escribe el mensaje de la oferta antes de enviar la notificación.", "error");
+        return;
+      }
+
+      if (clientsArr.length === 0) {
+        showToast("No hay clientes registrados todavía.", "error");
+        return;
+      }
+
+      const btn = document.getElementById("btnSendWalletPush");
+      const btnLabel = document.getElementById("btnSendWalletPushLabel");
+      const originalText = btnLabel.textContent;
+      btn.disabled = true;
+      btnLabel.textContent = "Enviando notificaciones...";
+
+      try {
+        const phones = clientsArr.map((c) => c.phone).filter(Boolean);
+        const res = await fetch("/.netlify/functions/create-wallet-pass", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "broadcast",
+            title,
+            message,
+            phones
+          })
+        });
+
+        const data = await res.json();
+        if (res.ok && data.success) {
+          playSuccessChime();
+          showToast(
+            `¡Notificación enviada! ${data.notifiedCount} tarjetas actualizadas en Google Wallet.`,
+            "success"
+          );
+          document.getElementById("walletPushBodyInput").value = "";
+        } else {
+          showToast("Error al enviar notificación: " + (data.error || "Verifica las claves de Netlify"), "error");
+        }
+      } catch (err) {
+        showToast("Error de conexión: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btnLabel.textContent = originalText;
+      }
+    };
+
+    window.copyAllPhoneNumbers = function () {
+      const phones = Object.values(window.appState.clients).map((c) => c.phone).join(", ");
+      if (!phones) {
+        showToast("No hay números guardados.", "error");
+        return;
+      }
+      const tempInput = document.createElement("textarea");
+      tempInput.value = phones;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand("copy");
+      document.body.removeChild(tempInput);
+      showToast("Todos los números copiados al portapapeles.", "success");
+    };
+
+    // ==================== RENDERIZADO DE INTERFAZ ====================
+    function renderHeaderAndBranding() {
+      const cfg = window.appState.config;
+      document.getElementById("headerBusinessName").textContent = cfg.businessName;
+
+      const logoImg = document.getElementById("headerLogoImg");
+      const logoDef = document.getElementById("headerLogoDefault");
+      if (cfg.logoUrl) {
+        logoImg.src = cfg.logoUrl;
+        logoImg.classList.remove("hidden");
+        logoDef.classList.add("hidden");
+      } else {
+        logoImg.classList.add("hidden");
+        logoDef.classList.remove("hidden");
+      }
+
+      document.getElementById("langControlWrapper").classList.toggle("hidden", cfg.showLang === false);
+      document.getElementById("darkModeBtn").classList.toggle("hidden", cfg.showDarkMode === false);
+      document.getElementById("googleWalletSection").classList.toggle("hidden", cfg.showWallet === false);
+      document.getElementById("geoFireSection").classList.toggle("hidden", cfg.showGeoFire === false);
+    }
+
+    function renderClientView() {
+      const found = findClientByPhone(window.appState.currentClientPhone);
+      const client = found ? found.client : null;
+
+      const onboardingCard = document.getElementById("clientOnboardingCard");
+      const dashboardContent = document.getElementById("clientDashboardContent");
+
+      if (!client) {
+        onboardingCard.classList.remove("hidden");
+        dashboardContent.classList.add("hidden");
+        return;
+      }
+
+      onboardingCard.classList.add("hidden");
+      dashboardContent.classList.remove("hidden");
+
+      document.getElementById("clientAvatarInitial").textContent = client.name.charAt(0).toUpperCase();
+      document.getElementById("clientDisplayName").textContent = client.name;
+      document.getElementById("clientDisplayPhone").querySelector("span").textContent = client.phone;
+
+      const stats = getClientLoyaltyStats(client);
+      const loyalBadge = document.getElementById("clientLoyalVipBadge");
+      if (loyalBadge) {
+        loyalBadge.classList.toggle("hidden", !stats.isLoyalVip);
+      }
+      const summaryEl = document.getElementById("clientCompletedSummary");
+      if (summaryEl) {
+        summaryEl.innerHTML = `<i class="fa-solid fa-medal mr-1"></i>${stats.totalCompleted} ${stats.totalCompleted === 1 ? "tarjeta completada" : "tarjetas completadas"}`;
+      }
+
+      const cats = window.appState.config.categories || DEFAULT_CONFIG.categories;
+      const activeCat = getActiveCategory();
+      const tabsContainer = document.getElementById("categoryTabsContainer");
+
+      tabsContainer.innerHTML = cats.map((cat) => {
+        const isActive = cat.id === activeCat.id;
+        return `
+          <button onclick="selectCategoryTab('${cat.id}')"
+            class="px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 border ${
+              isActive
+                ? "gold-gradient text-slate-950 border-amber-400 shadow-md"
+                : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-amber-500/50"
+            }">
+            <i class="fa-solid fa-award"></i>
+            <span>${cat.name}</span>
+          </button>
+        `;
+      }).join("");
+
+      const currentPts = client.pointsByCategory ? Number(client.pointsByCategory[activeCat.id] || 0) : 0;
+      const target = Number(activeCat.target) || 9;
+
+      document.getElementById("activeCategoryBadge").textContent = activeCat.name;
+      document.getElementById("cardCategoryTitle").textContent = activeCat.name;
+      document.getElementById("cardBusinessTitle").textContent = window.appState.config.businessName;
+      document.getElementById("cardRewardDescription").textContent = activeCat.reward || window.appState.config.rewardDescription;
+      document.getElementById("pointsCounterText").textContent = `${currentPts}/${target}`;
+      document.getElementById("displayWalletIssuerId").textContent = window.appState.config.walletIssuerId;
+
+      if (client.walletActivated) {
+        document.getElementById("walletStatusBadge").textContent = "✓ Activado en Wallet";
+        document.getElementById("walletStatusBadge").className = "text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-500";
+      }
+
+      const stampsGrid = document.getElementById("stampsGrid");
+      let stampsHtml = "";
+
+      for (let i = 1; i <= target; i++) {
+        const isStamped = i <= currentPts;
+        stampsHtml += `
+          <div class="aspect-square rounded-2xl flex flex-col items-center justify-center border-2 transition-all ${
+            isStamped
+              ? "gold-gradient border-amber-300 text-slate-950 shadow-lg stamp-pop"
+              : "bg-slate-950/60 border-slate-700/80 text-slate-500"
+          }">
+            ${
+              isStamped
+                ? `<i class="fa-solid fa-scissors text-lg sm:text-xl"></i><span class="text-[9px] font-extrabold mt-0.5">#${i}</span>`
+                : `<span class="font-display font-bold text-sm sm:text-base">${i}</span>`
+            }
+          </div>
+        `;
+      }
+
+      const isRewardUnlocked = currentPts >= target;
+      stampsHtml += `
+        <div onclick="${isRewardUnlocked ? "openRewardCelebrationModal()" : ""}"
+          class="aspect-square rounded-2xl flex flex-col items-center justify-center border-2 transition-all ${
+            isRewardUnlocked
+              ? "bg-emerald-500 border-white text-slate-950 shadow-xl animate-pulse cursor-pointer"
+              : "bg-amber-500/15 border-amber-500/50 text-amber-400"
+          }">
+          <i class="fa-solid fa-gift text-lg sm:text-2xl"></i>
+          <span class="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider mt-0.5">GRATIS</span>
+        </div>
+      `;
+
+      stampsGrid.innerHTML = stampsHtml;
+
+      const pct = Math.min(100, Math.round((currentPts / target) * 100));
+      document.getElementById("progressBarFill").style.width = `${pct}%`;
+      document.getElementById("progressPercentText").textContent = `${pct}%`;
+
+      const claimBtn = document.getElementById("claimRewardDirectBtn");
+      const helperText = document.getElementById("progressHelperText");
+
+      if (isRewardUnlocked) {
+        claimBtn.classList.remove("hidden");
+        helperText.textContent = "¡Meta completada! Ya puedes reclamar tu regalo gratis.";
+      } else {
+        claimBtn.classList.add("hidden");
+        const remaining = target - currentPts;
+        helperText.textContent = `Te faltan ${remaining} ${remaining === 1 ? "visita" : "visitas"} para tu regalo gratis.`;
+      }
+    }
+
+    function renderAllUI() {
+      renderHeaderAndBranding();
+      renderClientView();
+      syncAllCategorySelects();
+      if (window.appState.isAdminAuthenticated) {
+        renderAdminCategoriesList();
+        renderAdminClientsTable();
+      }
+    }
+
+    window.closeModal = function (id) {
+      document.getElementById(id).classList.add("hidden");
+    };
+
+    window.showToast = function (message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      const colors = {
+        success: "bg-emerald-600 text-white border-emerald-400",
+        error: "bg-rose-600 text-white border-rose-400",
+        info: "bg-slate-900 text-white border-amber-500/50"
+      };
+      const icons = {
+        success: "fa-circle-check",
+        error: "fa-circle-exclamation",
+        info: "fa-bell text-amber-400"
+      };
+
+      toast.className = `pointer-events-auto p-3.5 rounded-2xl border shadow-xl text-xs sm:text-sm font-semibold flex items-center gap-2.5 transition-all ${colors[type] || colors.info}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base shrink-0"></i><span class="flex-1">${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        setTimeout(() => toast.remove(), 300);
+      }, 3800);
+    };
+
+    function playSuccessChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+        osc.frequency.setValueAtTime(880, ctx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.4);
+      } catch (e) {}
+    }
+
+    window.addEventListener("load", () => {
+      initCloudSync();
+      checkAdminRouteTriggers();
+    });
+  </script>
+</body>
+</html>
